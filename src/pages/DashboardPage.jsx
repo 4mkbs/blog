@@ -16,6 +16,7 @@ export default function DashboardPage() {
     content: "",
     category: "",
     coverImage: "",
+    tags: "",
   });
 
   const fetchPosts = useCallback(async () => {
@@ -45,6 +46,7 @@ export default function DashboardPage() {
       content: "",
       category: "",
       coverImage: "",
+      tags: "",
     });
   };
 
@@ -58,6 +60,7 @@ export default function DashboardPage() {
       content: post.content || "",
       category: post.category || "",
       coverImage: post.coverImage || "",
+      tags: (post.tags || []).join(", "),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -71,11 +74,13 @@ export default function DashboardPage() {
 
     try {
       setSubmitting(true);
+      const tags = form.tags.split(",").map((t) => t.trim()).filter(Boolean);
+      const post = { ...form, tags: [...new Set(tags)] };
       if (editing) {
-        await postsAPI.update(editing, form);
+        await postsAPI.update(editing, post);
         setMessage("Post updated successfully!");
       } else {
-        await postsAPI.create(form);
+        await postsAPI.create(post);
         setMessage("Post created successfully!");
       }
       setEditing(null);
@@ -85,6 +90,7 @@ export default function DashboardPage() {
         content: "",
         category: "",
         coverImage: "",
+        tags: "",
       });
       await fetchPosts();
       setTimeout(() => setMessage(null), 3000);
@@ -165,6 +171,12 @@ export default function DashboardPage() {
               placeholder="কভার ইমেজ URL"
               value={form.coverImage}
               onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
+            />
+            <input
+              placeholder="ট্যাগ (কমা দিয়ে আলাদা করুন)"
+              value={form.tags}
+              onChange={(e) => setForm({ ...form, tags: e.target.value })}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
             />
             <textarea

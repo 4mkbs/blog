@@ -1,0 +1,60 @@
+import { useSearchParams } from "react-router-dom";
+import { useCategories } from "../hooks/usePosts";
+
+const chipClass = (active) =>
+  `px-3 py-1 rounded-full text-sm border whitespace-nowrap transition ${
+    active
+      ? "bg-blue-600 border-blue-600 text-white"
+      : "bg-white border-gray-300 text-gray-700 hover:bg-gray-100"
+  }`;
+
+/** Category and tag filters, kept in the URL so they can be shared. */
+export default function PostFilters() {
+  const categories = useCategories();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category = searchParams.get("category") || "";
+  const tag = searchParams.get("tag") || "";
+
+  const setFilter = (name, value) =>
+    setSearchParams((params) => {
+      if (value) params.set(name, value);
+      else params.delete(name);
+      return params;
+    });
+
+  if (!categories.length && !category && !tag) return null;
+
+  return (
+    <div className="mb-6 px-2 flex flex-wrap gap-2" role="group" aria-label="Filter posts">
+      <button
+        type="button"
+        className={chipClass(!category)}
+        aria-pressed={!category}
+        onClick={() => setFilter("category", "")}
+      >
+        সব
+      </button>
+      {categories.map(({ name, count }) => (
+        <button
+          key={name}
+          type="button"
+          className={chipClass(name === category)}
+          aria-pressed={name === category}
+          onClick={() => setFilter("category", name === category ? "" : name)}
+        >
+          {name} ({count})
+        </button>
+      ))}
+      {tag && (
+        <button
+          type="button"
+          className={chipClass(true)}
+          aria-label={`Remove tag filter ${tag}`}
+          onClick={() => setFilter("tag", "")}
+        >
+          #{tag} ✕
+        </button>
+      )}
+    </div>
+  );
+}

@@ -79,7 +79,12 @@ export default function PostDetailPage() {
             {category && (
               <>
                 <span className="mx-2">/</span>
-                <span className="text-gray-700">{category}</span>
+                <Link
+                  to={`/?category=${encodeURIComponent(category)}`}
+                  className="text-gray-700 hover:text-brand-600"
+                >
+                  {category}
+                </Link>
               </>
             )}
           </nav>
@@ -138,12 +143,13 @@ export default function PostDetailPage() {
             <div className="mt-8 pt-8 border-t border-gray-200">
               <div className="flex flex-wrap gap-2">
                 {tags.map((tag, idx) => (
-                  <span
+                  <Link
                     key={idx}
-                    className="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 cursor-pointer"
+                    to={`/?tag=${encodeURIComponent(tag)}`}
+                    className="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200"
                   >
                     #{tag}
-                  </span>
+                  </Link>
                 ))}
               </div>
             </div>

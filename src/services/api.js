@@ -21,6 +21,7 @@ apiClient.interceptors.request.use((config) => {
 // Posts API
 export const postsAPI = {
   getAll: (params = {}) => apiClient.get("/posts", { params }),
+  getCategories: () => apiClient.get("/posts/categories"),
   getById: (id) => apiClient.get(`/posts/${id}`),
   getBySlug: (slug) => apiClient.get(`/posts/slug/${slug}`),
   getRelated: (id) => apiClient.get(`/posts/${id}/related`),

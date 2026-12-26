@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { usePosts } from "../hooks/usePosts";
+import PostFilters from "../components/PostFilters";
 import PostCard from "../components/PostCard";
 // FeaturedPostCard removed for uniform masonry
 import SkeletonCard from "../components/SkeletonCard";
@@ -8,14 +9,18 @@ import SkeletonCard from "../components/SkeletonCard";
 export default function HomePage() {
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
+  const category = searchParams.get("category") || "";
+  const tag = searchParams.get("tag") || "";
   const { posts, total, hasMore, loading, loadingMore, loadMore, error } =
-    usePosts({ search: searchQuery });
+    usePosts({ search: searchQuery, category, tag });
 
   useEffect(() => {
     document.title = searchQuery
       ? `Search: ${searchQuery} - mkbs.media`
-      : "mkbs.media - Knowledge & Stories";
-  }, [searchQuery]);
+      : [category, tag && `#${tag}`, "mkbs.media - Knowledge & Stories"]
+          .filter(Boolean)
+          .join(" - ");
+  }, [searchQuery, category, tag]);
 
   useEffect(() => {
     // Simple mount animation: reveal items with staggered fade-up whenever posts change
@@ -50,6 +55,7 @@ export default function HomePage() {
     return (
       <main className="min-h-screen bg-gray-50">
         <section className="w-full mx-auto px-1 sm:px-2 lg:px-3 py-6">
+          <PostFilters />
           <div className="grid gap-3 sm:gap-4 md:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 12 }).map((_, i) => (
               <SkeletonCard key={i} />
@@ -62,10 +68,13 @@ export default function HomePage() {
 
   // Show search results message
   const showSearchMessage = searchQuery.trim() !== "";
+  const isFiltered = Boolean(showSearchMessage || category || tag);
 
   return (
     <main className="bg-[#F5F9FE]">
       <section className="w-full mx-auto px-1 sm:px-2 lg:px-3 py-6">
+        <PostFilters />
+
         {/* Search results header */}
         {showSearchMessage && (
           <div className="mb-6 px-2">
@@ -80,21 +89,21 @@ export default function HomePage() {
         )}
 
         {/* No results message */}
-        {showSearchMessage && posts.length === 0 && (
+        {isFiltered && posts.length === 0 && (
           <div className="text-center py-12">
             <p className="text-gray-600 text-lg">
-              No posts found matching your search.
+              No posts found matching your search or filters.
             </p>
-            <a
-              href="/"
+            <Link
+              to="/"
               className="inline-block mt-4 text-blue-600 hover:text-blue-700 underline"
             >
-              Clear search
-            </a>
+              Show all posts
+            </Link>
           </div>
         )}
 
-        {!showSearchMessage && posts.length === 0 && (
+        {!isFiltered && posts.length === 0 && (
           <p className="text-center py-12 text-gray-600 text-lg">
             No posts yet.
           </p>

@@ -7,17 +7,24 @@ const messageOf = (err, fallback) => err.response?.data?.message || fallback;
  * Loads posts page by page. The API does the searching and filtering, so results
  * cover every post and not only the ones already on screen.
  */
-export function usePosts({ search = "", limit = 12 } = {}) {
+export function usePosts({ search = "", category = "", tag = "", limit = 12 } = {}) {
   const [state, setState] = useState({ key: null, posts: [], pagination: null, error: null });
   const [loadingMore, setLoadingMore] = useState(false);
-  const key = `${search}|${limit}`;
+  const key = JSON.stringify([search, category, tag, limit]);
 
   const fetchPage = useCallback(
     async (page) => {
-      const params = { page, limit, ...(search.trim() && { search: search.trim() }) };
+      const params = {
+        page,
+        limit,
+        // axios leaves out undefined values
+        search: search.trim() || undefined,
+        category: category || undefined,
+        tag: tag || undefined,
+      };
       return (await postsAPI.getAll(params)).data;
     },
-    [search, limit]
+    [search, category, tag, limit]
   );
 
   useEffect(() => {
@@ -43,7 +50,7 @@ export function usePosts({ search = "", limit = 12 } = {}) {
     try {
       const next = await fetchPage(state.pagination.page + 1);
       setState((prev) => {
-        if (prev.key !== key) return prev; // the search changed meanwhile
+        if (prev.key !== key) return prev; // the filters changed meanwhile
         const seen = new Set(prev.posts.map((p) => p._id));
         return {
           ...prev,
@@ -70,6 +77,20 @@ export function usePosts({ search = "", limit = 12 } = {}) {
     loadingMore,
     loadMore,
   };
+}
+
+export function useCategories() {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    postsAPI.getCategories().then(
+      ({ data }) => setCategories(data),
+      // Posts still work without the category bar
+      () => setCategories([])
+    );
+  }, []);
+
+  return categories;
 }
 
 const loadPost = async (slugOrId) => {
