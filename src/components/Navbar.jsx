@@ -5,7 +5,7 @@ import { usePosts } from "../hooks/usePosts";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
-  const { posts } = usePosts();
+  const { posts } = usePosts({ limit: 50 });
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -14,7 +14,7 @@ export default function Navbar() {
   const menuRef = useRef(null);
   const searchRef = useRef(null);
 
-  // Generate search suggestions based on posts
+  // Generate search suggestions based on the 50 newest posts
   const searchSuggestions = useMemo(() => {
     if (!searchQuery.trim() || !posts.length) return [];
 

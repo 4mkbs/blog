@@ -21,9 +21,8 @@ export default function DashboardPage() {
   const fetchPosts = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await postsAPI.getAll();
-      const userPosts = res.data.filter((p) => p.author._id === user._id);
-      setPosts(userPosts);
+      const res = await postsAPI.getAll({ author: user._id });
+      setPosts(res.data);
     } catch (err) {
       setError(err.message || "Failed to fetch posts");
     } finally {

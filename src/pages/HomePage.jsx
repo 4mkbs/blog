@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { usePosts } from "../hooks/usePosts";
 import PostCard from "../components/PostCard";
@@ -6,24 +6,10 @@ import PostCard from "../components/PostCard";
 import SkeletonCard from "../components/SkeletonCard";
 
 export default function HomePage() {
-  const { posts, loading, error } = usePosts();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
-
-  // Filter posts based on search query
-  const filteredPosts = useMemo(() => {
-    if (!searchQuery.trim()) return posts;
-
-    const query = searchQuery.toLowerCase();
-    return posts.filter(
-      (post) =>
-        post.title?.toLowerCase().includes(query) ||
-        post.content?.toLowerCase().includes(query) ||
-        post.excerpt?.toLowerCase().includes(query) ||
-        post.category?.toLowerCase().includes(query) ||
-        post.tags?.some((tag) => tag.toLowerCase().includes(query))
-    );
-  }, [posts, searchQuery]);
+  const { posts, total, hasMore, loading, loadingMore, loadMore, error } =
+    usePosts({ search: searchQuery });
 
   useEffect(() => {
     document.title = searchQuery
@@ -45,9 +31,9 @@ export default function HomePage() {
         el.style.transform = "translateY(0) scale(1)";
       });
     });
-  }, [filteredPosts]);
+  }, [posts]);
 
-  if (error) {
+  if (error && posts.length === 0) {
     return (
       <main className="min-h-screen bg-white">
         <section className="w-full mx-auto px-2 sm:px-3 lg:px-4 py-10">
@@ -87,14 +73,14 @@ export default function HomePage() {
               Search results for "{searchQuery}"
             </h2>
             <p className="text-sm text-gray-600 mt-1">
-              {filteredPosts.length}{" "}
-              {filteredPosts.length === 1 ? "post" : "posts"} found
+              {total}{" "}
+              {total === 1 ? "post" : "posts"} found
             </p>
           </div>
         )}
 
         {/* No results message */}
-        {showSearchMessage && filteredPosts.length === 0 && (
+        {showSearchMessage && posts.length === 0 && (
           <div className="text-center py-12">
             <p className="text-gray-600 text-lg">
               No posts found matching your search.
@@ -108,11 +94,17 @@ export default function HomePage() {
           </div>
         )}
 
+        {!showSearchMessage && posts.length === 0 && (
+          <p className="text-center py-12 text-gray-600 text-lg">
+            No posts yet.
+          </p>
+        )}
+
         {/* Responsive grid: 2/3/4/5 columns on sm/md/lg/xl.
             Second item (index 1) spans two columns on screens >= sm. */}
-        {filteredPosts.length > 0 && (
+        {posts.length > 0 && (
           <div className="grid gap-3 sm:gap-4 md:gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xxl:grid-cols-5">
-            {filteredPosts.map((post, idx) => {
+            {posts.map((post, idx) => {
               const isSecond = idx === 1;
               const desc = String(post.description || "");
               const long = desc.length > 140;
@@ -148,6 +140,20 @@ export default function HomePage() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {error && <p className="mt-6 text-center text-sm text-red-600">{error}</p>}
+        {hasMore && (
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={loadingMore}
+              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
+            >
+              {loadingMore ? "Loading..." : "Load more"}
+            </button>
           </div>
         )}
       </section>

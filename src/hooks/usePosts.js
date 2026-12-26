@@ -1,159 +1,127 @@
-import { useState, useEffect } from "react";
-import {
-  dummyPosts,
-  getRelatedPosts as getRelatedPostsData,
-} from "../data/dummyData";
+import { useCallback, useEffect, useState } from "react";
+import { postsAPI } from "../services/api";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const messageOf = (err, fallback) => err.response?.data?.message || fallback;
 
-// Fetch from API but keep dummy data as fallback for hybrid approach
-export function usePosts() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+/**
+ * Loads posts page by page. The API does the searching and filtering, so results
+ * cover every post and not only the ones already on screen.
+ */
+export function usePosts({ search = "", limit = 12 } = {}) {
+  const [state, setState] = useState({ key: null, posts: [], pagination: null, error: null });
+  const [loadingMore, setLoadingMore] = useState(false);
+  const key = `${search}|${limit}`;
+
+  const fetchPage = useCallback(
+    async (page) => {
+      const params = { page, limit, ...(search.trim() && { search: search.trim() }) };
+      return (await postsAPI.getAll(params)).data;
+    },
+    [search, limit]
+  );
 
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        setLoading(true);
-
-        // Fetch real posts from backend
-        const response = await fetch(`${API_BASE}/posts`);
-        if (!response.ok) {
-          throw new Error("Failed to fetch posts from server");
-        }
-
-        const apiPosts = await response.json();
-
-        // Combine: dummy posts first (for consistent landing page), then new user posts
-        const combinedPosts = [...dummyPosts, ...apiPosts];
-
-        // Remove duplicates by slug (in case any match)
-        const uniquePosts = Array.from(
-          new Map(combinedPosts.map((p) => [p.slug || p._id, p])).values()
-        );
-
-        // Sort by date - newest first
-        uniquePosts.sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-        );
-
-        setPosts(uniquePosts);
-        setError(null);
-      } catch (err) {
-        console.error("Error fetching posts:", err);
-        // Fallback to dummy data if API fails
-        setPosts(dummyPosts);
-        setError(null); // Don't show error if we have fallback data
-      } finally {
-        setLoading(false);
-      }
+    let current = true;
+    fetchPage(1).then(
+      ({ posts, pagination }) => current && setState({ key, posts, pagination, error: null }),
+      (err) =>
+        current &&
+        setState({
+          key,
+          posts: [],
+          pagination: null,
+          error: messageOf(err, "Failed to fetch posts from server"),
+        })
+    );
+    return () => {
+      current = false;
     };
-    fetchPosts();
-  }, []);
+  }, [fetchPage, key]);
 
-  return { posts, loading, error };
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const next = await fetchPage(state.pagination.page + 1);
+      setState((prev) => {
+        if (prev.key !== key) return prev; // the search changed meanwhile
+        const seen = new Set(prev.posts.map((p) => p._id));
+        return {
+          ...prev,
+          posts: [...prev.posts, ...next.posts.filter((p) => !seen.has(p._id))],
+          pagination: next.pagination,
+          error: null,
+        };
+      });
+    } catch (err) {
+      setState((prev) => ({ ...prev, error: messageOf(err, "Failed to load more posts") }));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  // Results of the previous search do not count as loaded
+  const loading = state.key !== key;
+  return {
+    posts: loading ? [] : state.posts,
+    total: loading ? 0 : state.pagination?.total ?? 0,
+    hasMore: !loading && Boolean(state.pagination?.hasNext),
+    error: loading ? null : state.error,
+    loading,
+    loadingMore,
+    loadMore,
+  };
 }
 
+const loadPost = async (slugOrId) => {
+  try {
+    return (await postsAPI.getBySlug(encodeURIComponent(slugOrId))).data;
+  } catch (err) {
+    const isId = /^[0-9a-f]{24}$/i.test(slugOrId);
+    if (err.response?.status !== 404 || !isId) throw err;
+    return (await postsAPI.getById(slugOrId)).data;
+  }
+};
+
 export function usePost(slugOrId) {
-  const [post, setPost] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [state, setState] = useState({ key: null, post: null, error: null });
 
   useEffect(() => {
-    if (!slugOrId) return;
-
-    const fetchPost = async () => {
-      try {
-        setLoading(true);
-
-        let response;
-        let data;
-
-        // Try slug-based endpoint first (for new posts)
-        try {
-          response = await fetch(`${API_BASE}/posts/slug/${slugOrId}`);
-          if (response.ok) {
-            data = await response.json();
-            setPost(data);
-            setError(null);
-            setLoading(false);
-            return;
-          }
-        } catch {
-          // Slug endpoint failed, try ID endpoint
-        }
-
-        // Try ID endpoint
-        try {
-          response = await fetch(`${API_BASE}/posts/${slugOrId}`);
-          if (response.ok) {
-            data = await response.json();
-            setPost(data);
-            setError(null);
-            setLoading(false);
-            return;
-          }
-        } catch {
-          // ID endpoint failed, try dummy data
-        }
-
-        // Fallback to dummy data
-        const foundPost = dummyPosts.find(
-          (p) => p.slug === slugOrId || p._id === slugOrId
-        );
-        if (foundPost) {
-          setPost(foundPost);
-          setError(null);
-        } else {
-          setError("Post not found");
-        }
-      } catch (err) {
-        setError(err.message || "Failed to fetch post");
-      } finally {
-        setLoading(false);
-      }
+    let current = true;
+    loadPost(slugOrId).then(
+      (post) => current && setState({ key: slugOrId, post, error: null }),
+      (err) =>
+        current &&
+        setState({ key: slugOrId, post: null, error: messageOf(err, "Failed to fetch post") })
+    );
+    return () => {
+      current = false;
     };
-    fetchPost();
   }, [slugOrId]);
 
-  return { post, loading, error };
+  const loading = state.key !== slugOrId;
+  return {
+    post: loading ? null : state.post,
+    error: loading ? null : state.error,
+    loading,
+  };
 }
 
 export function useRelatedPosts(postId) {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [state, setState] = useState({ key: null, posts: [] });
 
   useEffect(() => {
     if (!postId) return;
-
-    const fetchRelated = async () => {
-      try {
-        // Try to fetch from API
-        try {
-          const response = await fetch(`${API_BASE}/posts/${postId}/related`);
-          if (response.ok) {
-            const data = await response.json();
-            setPosts(data);
-            setLoading(false);
-            return;
-          }
-        } catch {
-          // API failed, fallback to dummy data
-        }
-
-        // Fallback to dummy data
-        const related = getRelatedPostsData(postId, dummyPosts);
-        setPosts(related);
-      } catch (err) {
-        console.error("Related posts error:", err);
-        setPosts([]);
-      } finally {
-        setLoading(false);
-      }
+    let current = true;
+    postsAPI.getRelated(postId).then(
+      ({ data }) => current && setState({ key: postId, posts: data }),
+      // The section is optional, so the page simply leaves it out
+      () => current && setState({ key: postId, posts: [] })
+    );
+    return () => {
+      current = false;
     };
-    fetchRelated();
   }, [postId]);
 
-  return { posts, loading };
+  const loading = state.key !== postId;
+  return { posts: loading ? [] : state.posts, loading };
 }
