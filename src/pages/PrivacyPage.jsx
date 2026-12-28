@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     {
       title: "Cookies & Tracking",
       content:
-        "This site does not use cookies or third-party trackers. Authentication tokens (if you sign up) are stored securely in your browser and never shared with external services.",
+        "This site has no third-party trackers. If you sign in, one cookie keeps you signed in. Scripts on the page cannot read it, and it is never shared with external services.",
     },
     {
       title: "User Content",

@@ -35,13 +35,7 @@ This client includes:
 npm install
 ```
 
-2. Create .env (or update existing):
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-3. Start development server:
+2. Start development server:
 
 ```bash
 npm run dev
@@ -58,6 +52,8 @@ App runs on http://localhost:5173
 
 ## Important Frontend Behavior
 
+- The app always calls `/api` on its own address, so the sign-in cookie is first-party. Vite forwards it to `http://localhost:5000` in development, and `vercel.json` to the live API in production
+- The access token stays in memory; reloading the page gets a new one through the cookie
 - Search query is synced with URL query param `search`
 - Content rendering uses sanitization helpers in `src/utils/sanitize.js`
 - `PostDetailPage` sanitizes HTML content before rendering
@@ -82,4 +78,4 @@ client/
 ## Notes
 
 - If lint prints only a baseline-browser-mapping warning, code quality checks still pass.
-- Make sure backend CORS and API URL are aligned with your environment.
+- The API's `CLIENT_URL` must be the address of this app.

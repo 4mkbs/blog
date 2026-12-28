@@ -4,6 +4,12 @@ import { sanitizeHtml, sanitizeText } from "../utils/sanitize";
 import { usePost, useRelatedPosts } from "../hooks/usePosts";
 import RelatedPosts from "../components/RelatedPosts";
 
+const SHARE_LINKS = [
+  ["Twitter", "https://twitter.com/intent/tweet?url="],
+  ["Facebook", "https://www.facebook.com/sharer/sharer.php?u="],
+  ["LinkedIn", "https://www.linkedin.com/sharing/share-offsite/?url="],
+];
+
 export default function PostDetailPage() {
   const { slug } = useParams();
   const { post, loading, error } = usePost(slug);
@@ -159,14 +165,19 @@ export default function PostDetailPage() {
           <div className="mt-8 pt-8 border-t border-gray-200 flex items-center gap-4">
             <span className="text-sm font-medium text-gray-700">Share:</span>
             <div className="flex gap-2">
-              {["Twitter", "Facebook", "LinkedIn"].map((platform) => (
-                <button
+              {SHARE_LINKS.map(([platform, link]) => (
+                <a
                   key={platform}
+                  href={
+                    link + encodeURIComponent(window.location.origin + window.location.pathname)
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition"
                   aria-label={`Share on ${platform}`}
                 >
                   {platform}
-                </button>
+                </a>
               ))}
             </div>
           </div>

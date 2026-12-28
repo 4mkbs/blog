@@ -5,110 +5,94 @@ import {
   useCallback,
   useContext,
 } from "react";
+import {
+  refreshSession,
+  setAccessToken,
+  setSessionEndHandler,
+  usersAPI,
+} from "../services/api";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+// Not a secret. It only saves visitors who never signed in a refresh request.
+const SIGNED_IN = "signedIn";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => localStorage.getItem(SIGNED_IN) !== null);
   const [error, setError] = useState(null);
 
-  // Load user from localStorage on mount
+  const clear = useCallback(() => {
+    localStorage.removeItem(SIGNED_IN);
+    setAccessToken(null);
+    setUser(null);
+  }, []);
+
   useEffect(() => {
-    const token = localStorage.getItem("authToken");
-    const savedUser = localStorage.getItem("user");
-    if (token && savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch {
-        localStorage.removeItem("user");
-        localStorage.removeItem("authToken");
-      }
-    }
-    setLoading(false);
-  }, []);
-
-  const register = useCallback(async (name, email, password) => {
-    setError(null);
-    try {
-      const res = await fetch(`${API_BASE}/users/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || "Registration failed");
-      }
-      const data = await res.json();
-      localStorage.setItem("authToken", data.token);
-      localStorage.setItem("user", JSON.stringify(data));
-      setUser(data);
-      return data;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
-  }, []);
-
-  const login = useCallback(async (email, password) => {
-    setError(null);
-    try {
-      const res = await fetch(`${API_BASE}/users/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || "Login failed");
-      }
-      const data = await res.json();
-      localStorage.setItem("authToken", data.token);
-      localStorage.setItem("user", JSON.stringify(data));
-      setUser(data);
-      return data;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
-  }, []);
-
-  const updateProfile = useCallback(async (updates) => {
-    setError(null);
-    try {
-      const token = localStorage.getItem("authToken");
-      const res = await fetch(`${API_BASE}/users/profile`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(updates),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || "Update failed");
-      }
-      const data = await res.json();
-      localStorage.setItem("user", JSON.stringify(data));
-      setUser(data);
-      return data;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
-  }, []);
-
-  const logout = useCallback(() => {
+    // Older versions kept a 30-day token here
     localStorage.removeItem("authToken");
     localStorage.removeItem("user");
-    setUser(null);
+    setSessionEndHandler(clear);
+
+    if (localStorage.getItem(SIGNED_IN) === null) return;
+    refreshSession()
+      .then(setUser, (err) => {
+        if ([401, 403].includes(err.response?.status)) clear();
+      })
+      .finally(() => setLoading(false));
+  }, [clear]);
+
+  // Runs a request that returns the user, and keeps its error for the page
+  const run = useCallback(async (request, fallback) => {
     setError(null);
+    try {
+      const { data } = await request();
+      setUser(data);
+      return data;
+    } catch (err) {
+      const message = err.response?.data?.message || fallback;
+      setError(message);
+      throw new Error(message, { cause: err });
+    }
   }, []);
+
+  const signIn = useCallback(
+    async (request, fallback) => {
+      const data = await run(request, fallback);
+      setAccessToken(data.token);
+      localStorage.setItem(SIGNED_IN, "1");
+      return data;
+    },
+    [run]
+  );
+
+  const register = useCallback(
+    (name, email, password) =>
+      signIn(() => usersAPI.register({ name, email, password }), "Registration failed"),
+    [signIn]
+  );
+
+  const login = useCallback(
+    (email, password) => signIn(() => usersAPI.login({ email, password }), "Login failed"),
+    [signIn]
+  );
+
+  const updateProfile = useCallback(
+    (updates) => run(() => usersAPI.updateProfile(updates), "Update failed"),
+    [run]
+  );
+
+  const logout = useCallback(async () => {
+    setError(null);
+    try {
+      await usersAPI.logout();
+      clear();
+    } catch {
+      // The cookie is still valid, so do not pretend the user is signed out
+      alert("লগ আউট হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।");
+    }
+  }, [clear]);
 
   return (
     <AuthContext.Provider

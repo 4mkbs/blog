@@ -1,11 +1,20 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { usePosts } from "../hooks/usePosts";
 import { postsAPI } from "../services/api";
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    posts,
+    total,
+    loading,
+    error: loadError,
+    hasMore,
+    loadingMore,
+    loadMore,
+    reload,
+  } = usePosts({ author: user._id });
   const [editing, setEditing] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState(null);
@@ -19,22 +28,9 @@ export default function DashboardPage() {
     tags: "",
   });
 
-  const fetchPosts = useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await postsAPI.getAll({ author: user._id });
-      setPosts(res.data);
-    } catch (err) {
-      setError(err.message || "Failed to fetch posts");
-    } finally {
-      setLoading(false);
-    }
-  }, [user._id]);
-
   useEffect(() => {
     document.title = "Dashboard — My Posts";
-    fetchPosts();
-  }, [fetchPosts]);
+  }, []);
 
   const startCreate = () => {
     setEditing(null);
@@ -92,7 +88,7 @@ export default function DashboardPage() {
         coverImage: "",
         tags: "",
       });
-      await fetchPosts();
+      await reload();
       setTimeout(() => setMessage(null), 3000);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to save post");
@@ -106,23 +102,12 @@ export default function DashboardPage() {
     try {
       await postsAPI.delete(id);
       setMessage("Post deleted successfully!");
-      await fetchPosts();
+      await reload();
       setTimeout(() => setMessage(null), 3000);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to delete post");
     }
   };
-
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-blue-600"></div>
-          <p className="mt-4 text-gray-600">Loading posts...</p>
-        </div>
-      </main>
-    );
-  }
 
   return (
     <main className="min-h-screen bg-gray-50 py-8 px-4">
@@ -142,9 +127,9 @@ export default function DashboardPage() {
             {message}
           </div>
         )}
-        {error && (
+        {(error || loadError) && (
           <div className="mb-6 text-sm text-red-700 bg-red-50 p-4 rounded">
-            {error}
+            {error || loadError}
           </div>
         )}
 
@@ -220,8 +205,14 @@ export default function DashboardPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold mb-4">আমার সব পোস্ট</h2>
-          {posts.length === 0 ? (
+          <h2 className="text-lg font-semibold mb-4">
+            আমার সব পোস্ট{total > 0 && ` (${total.toLocaleString("bn-BD")})`}
+          </h2>
+          {loading ? (
+            <div className="bg-white rounded-lg shadow-md p-8 text-center">
+              <p className="text-gray-500">লোড হচ্ছে...</p>
+            </div>
+          ) : posts.length === 0 && !loadError ? (
             <div className="bg-white rounded-lg shadow-md p-8 text-center">
               <p className="text-gray-500">এখনো কোনো পোস্ট নেই</p>
             </div>
@@ -264,6 +255,17 @@ export default function DashboardPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+          {hasMore && (
+            <div className="mt-6 text-center">
+              <button
+                onClick={loadMore}
+                disabled={loadingMore}
+                className="px-4 py-2 border border-gray-300 rounded-lg bg-white hover:bg-gray-100 disabled:opacity-60"
+              >
+                {loadingMore ? "লোড হচ্ছে..." : "আরও দেখুন"}
+              </button>
             </div>
           )}
         </section>

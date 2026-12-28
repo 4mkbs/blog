@@ -7,10 +7,10 @@ const messageOf = (err, fallback) => err.response?.data?.message || fallback;
  * Loads posts page by page. The API does the searching and filtering, so results
  * cover every post and not only the ones already on screen.
  */
-export function usePosts({ search = "", category = "", tag = "", limit = 12 } = {}) {
+export function usePosts({ search = "", category = "", tag = "", author = "", limit = 12 } = {}) {
   const [state, setState] = useState({ key: null, posts: [], pagination: null, error: null });
   const [loadingMore, setLoadingMore] = useState(false);
-  const key = JSON.stringify([search, category, tag, limit]);
+  const key = JSON.stringify([search, category, tag, author, limit]);
 
   const fetchPage = useCallback(
     async (page) => {
@@ -21,10 +21,11 @@ export function usePosts({ search = "", category = "", tag = "", limit = 12 } = 
         search: search.trim() || undefined,
         category: category || undefined,
         tag: tag || undefined,
+        author: author || undefined,
       };
       return (await postsAPI.getAll(params)).data;
     },
-    [search, category, tag, limit]
+    [search, category, tag, author, limit]
   );
 
   useEffect(() => {
@@ -66,6 +67,16 @@ export function usePosts({ search = "", category = "", tag = "", limit = 12 } = 
     }
   };
 
+  /** Fetch the first page again, for example after a change. */
+  const reload = async () => {
+    try {
+      const { posts, pagination } = await fetchPage(1);
+      setState((prev) => (prev.key === key ? { key, posts, pagination, error: null } : prev));
+    } catch (err) {
+      setState((prev) => ({ ...prev, error: messageOf(err, "Failed to fetch posts from server") }));
+    }
+  };
+
   // Results of the previous search do not count as loaded
   const loading = state.key !== key;
   return {
@@ -76,6 +87,7 @@ export function usePosts({ search = "", category = "", tag = "", limit = 12 } = 
     loading,
     loadingMore,
     loadMore,
+    reload,
   };
 }
 

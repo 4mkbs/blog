@@ -1,21 +1,74 @@
 import axios from "axios";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-
+// Always the same origin, so the sign-in cookie is first-party. Vite forwards
+// /api in development (vite.config.js) and Vercel in production (vercel.json).
 const apiClient = axios.create({
-  baseURL: API_BASE,
+  baseURL: "/api",
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-// Add auth token to requests
+// Kept in memory only. The refresh token is a cookie that scripts cannot read.
+let accessToken = null;
+let onSessionEnd = () => {};
+
+export const setAccessToken = (token) => {
+  accessToken = token;
+};
+
+export const setSessionEndHandler = (handler) => {
+  onSessionEnd = handler;
+};
+
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem("authToken");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
   }
   return config;
+});
+
+const requestNewSession = async () => {
+  // Plain axios, so a 401 here does not start another refresh
+  const { data } = await axios.post("/api/users/refresh");
+  accessToken = data.token;
+  return data;
+};
+
+let pendingRefresh = null;
+
+/**
+ * Get a new access token using the refresh cookie, which works only once.
+ * Requests in this tab share one call, and the lock makes other tabs wait.
+ */
+export const refreshSession = () => {
+  pendingRefresh ??= (
+    navigator.locks
+      ? navigator.locks.request("auth-refresh", requestNewSession)
+      : requestNewSession()
+  ).finally(() => {
+    pendingRefresh = null;
+  });
+  return pendingRefresh;
+};
+
+// A 401 from login means a wrong password, not an expired token
+apiClient.interceptors.response.use(undefined, async (error) => {
+  const request = error.config;
+  if (error.response?.status !== 401 || request.retried || request.url === "/users/login") {
+    throw error;
+  }
+  try {
+    await refreshSession();
+  } catch (refreshError) {
+    // Stay signed in through network and server errors
+    if ([401, 403].includes(refreshError.response?.status)) {
+      accessToken = null;
+      onSessionEnd();
+    }
+    throw error;
+  }
+  return apiClient({ ...request, retried: true });
 });
 
 // Posts API
@@ -34,6 +87,7 @@ export const postsAPI = {
 export const usersAPI = {
   register: (data) => apiClient.post("/users/register", data),
   login: (data) => apiClient.post("/users/login", data),
+  logout: () => apiClient.post("/users/logout"),
   getProfile: () => apiClient.get("/users/profile"),
   updateProfile: (data) => apiClient.put("/users/profile", data),
 };

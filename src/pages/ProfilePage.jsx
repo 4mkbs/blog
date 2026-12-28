@@ -3,21 +3,18 @@ import { useAuth } from "../context/AuthContext";
 
 export default function ProfilePage() {
   const { user, updateProfile, logout } = useAuth();
-  const [form, setForm] = useState({ name: "", avatar: "", bio: "" });
+  const [form, setForm] = useState({
+    name: user?.name || "",
+    avatar: user?.avatar || "",
+    bio: user?.bio || "",
+  });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     document.title = "My Profile";
-    if (user) {
-      setForm({
-        name: user.name || "",
-        avatar: user.avatar || "",
-        bio: user.bio || "",
-      });
-    }
-  }, [user]);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
