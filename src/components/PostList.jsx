@@ -6,7 +6,7 @@ export default function PostList({ list, empty }) {
   return (
     <div className="space-y-6">
       <PostGrid posts={list.posts} />
-      <ListEnd list={{ ...list, items: list.posts }} empty={empty} />
+      <ListEnd list={{ ...list, items: list.posts }} empty={empty} auto />
     </div>
   );
 }

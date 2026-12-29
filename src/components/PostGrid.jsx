@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SMALL, mosaic } from "../utils/mosaic";
 import PostCard from "./PostCard";
 
@@ -29,11 +29,30 @@ export default function PostGrid({ posts, loading = false }) {
   const gridWidth = Math.min(width, columns * MAX_CARD);
   const cardWidth = (gridWidth - GAP * (columns - 1)) / columns;
 
+  // Cards float in when they first come on the screen, a few together one after another
+  useEffect(() => {
+    if (loading) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries
+          .filter((entry) => entry.isIntersecting)
+          .forEach(({ target }, i) => {
+            target.style.setProperty("--wait", `${Math.min(i, 5) * 80}ms`);
+            target.dataset.shown = "";
+            observer.unobserve(target);
+          });
+      },
+      { threshold: 0.1 }
+    );
+    box.current.querySelectorAll("article:not([data-shown])").forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [shown, loading]);
+
   return (
     <div ref={box}>
       <div
         aria-busy={loading}
-        className="grid"
+        className="card-grid grid"
         style={{
           gap: GAP,
           maxWidth: gridWidth,

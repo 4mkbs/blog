@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { usePosts } from "../hooks/usePosts";
 import { useAuth } from "../context/AuthContext";
 import PostFilters from "../components/PostFilters";
+import LoadMore from "../components/LoadMore";
 import PostGrid from "../components/PostGrid";
 import { t, useTitle } from "../utils/i18n";
 import { categoryName, number, plural } from "../utils/labels";
@@ -27,8 +28,8 @@ export default function HomePage() {
   const category = searchParams.get("category") || "";
   const tag = searchParams.get("tag") || "";
   const feed = searchParams.has("feed") && Boolean(user);
-  const { posts, total, hasMore, loading, loadingMore, loadMore, error } =
-    usePosts(feed ? { source: "feed" } : { search: searchQuery, category, tag });
+  const list = usePosts(feed ? { source: "feed" } : { search: searchQuery, category, tag });
+  const { posts, total, loading, error } = list;
 
   const shownCategory = category && categoryName(category);
   useTitle(
@@ -116,18 +117,7 @@ export default function HomePage() {
         {posts.length > 0 && <PostGrid posts={posts} />}
 
         {error && <p className="mt-6 text-center text-sm text-red-600">{error}</p>}
-        {hasMore && (
-          <div className="mt-8 text-center">
-            <button
-              type="button"
-              onClick={loadMore}
-              disabled={loadingMore}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
-            >
-              {loadingMore ? t("লোড হচ্ছে...", "Loading...") : t("আরও দেখুন", "Show more")}
-            </button>
-          </div>
-        )}
+        <LoadMore list={list} />
       </section>
     </main>
   );
