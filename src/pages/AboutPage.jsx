@@ -44,7 +44,7 @@ export default function AboutPage() {
         ))}
       </section>
 
-      <section className="grid gap-8 md:grid-cols-[1.5fr,1fr] md:items-start">
+      <section className="grid gap-8 md:grid-cols-[1.5fr_1fr] md:items-start">
         <div className="space-y-4">
           <h2 className="text-xl font-semibold text-gray-900">
             Editorial style

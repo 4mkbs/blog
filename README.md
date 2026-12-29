@@ -1,6 +1,9 @@
 # Blog Client
 
-Frontend app for the blog platform, built with React + Vite.
+Frontend app for the blog platform, built with React + Vite. The API is in
+[blogapi](https://github.com/4mkbs/blogapi).
+
+**[Step-by-step guide](https://github.com/4mkbs/blogapi/blob/dev/docs/GUIDE.md):** run, use, test and publish both parts.
 
 ## Overview
 
@@ -9,6 +12,7 @@ This client includes:
 - Authentication flow (login/register/profile)
 - Home feed and post detail pages
 - Category/tag/search filtering
+- Contact form, with an inbox for admins
 - Mobile and desktop interactive search suggestions
 - Smooth route scroll reset and floating scroll-to-top button
 - XSS-safe rendering with DOMPurify-based sanitization utilities
@@ -24,7 +28,7 @@ This client includes:
 
 ## Prerequisites
 
-- Node.js 18+
+- Node.js 22+
 - Running backend API (default: http://localhost:5000)
 
 ## Setup
@@ -32,23 +36,23 @@ This client includes:
 1. Install dependencies:
 
 ```bash
-npm install
+pnpm install
 ```
 
 2. Start development server:
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 App runs on http://localhost:5173
 
 ## Available Scripts
 
-- npm run dev: Start Vite dev server
-- npm run build: Build production bundle
-- npm run preview: Preview production build
-- npm run lint: Run ESLint
+- pnpm dev: Start Vite dev server
+- pnpm build: Build production bundle
+- pnpm preview: Preview production build
+- pnpm lint: Run ESLint
 
 ## Important Frontend Behavior
 
@@ -57,7 +61,7 @@ App runs on http://localhost:5173
 - Search query is synced with URL query param `search`
 - Content rendering uses sanitization helpers in `src/utils/sanitize.js`
 - `PostDetailPage` sanitizes HTML content before rendering
-- `PostCard` and `FeaturedPostCard` sanitize text fields before display
+- `vercel.json` sends `/post/...` through the API, which adds the title and picture for link previews. `pnpm preview` does the same
 - `ScrollToTop` handles route change reset and user-triggered smooth top scroll
 
 ## Project Structure
@@ -77,5 +81,4 @@ client/
 
 ## Notes
 
-- If lint prints only a baseline-browser-mapping warning, code quality checks still pass.
 - The API's `CLIENT_URL` must be the address of this app.

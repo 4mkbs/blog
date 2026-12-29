@@ -92,4 +92,12 @@ export const usersAPI = {
   updateProfile: (data) => apiClient.put("/users/profile", data),
 };
 
+// Messages API
+export const messagesAPI = {
+  send: (data) => apiClient.post("/messages", data),
+  getAll: (page) => apiClient.get("/messages", { params: { page } }),
+  setRead: (id, read) => apiClient.patch(`/messages/${id}`, { read }),
+  delete: (id) => apiClient.delete(`/messages/${id}`),
+};
+
 export default apiClient;

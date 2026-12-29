@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { sanitizeHtml, sanitizeText } from "../utils/sanitize";
+import { postHtml } from "../utils/sanitize";
 import { usePost, useRelatedPosts } from "../hooks/usePosts";
 import { PLACEHOLDER_IMAGE, showPlaceholder } from "../utils/image";
 import RelatedPosts from "../components/RelatedPosts";
@@ -103,7 +103,7 @@ export default function PostDetailPage() {
 
           {/* Title */}
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 leading-tight">
-            {sanitizeText(title)}
+            {title}
           </h1>
 
           {/* Meta */}
@@ -137,7 +137,7 @@ export default function PostDetailPage() {
           <div className="prose max-w-none break-words">
             <div
               dangerouslySetInnerHTML={{
-                __html: sanitizeHtml((content || "").replace(/\n/g, "<br/>")),
+                __html: postHtml(content),
               }}
             />
           </div>

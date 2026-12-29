@@ -3,7 +3,7 @@ export default function PrivacyPage() {
     {
       title: "Data Collection",
       content:
-        "We do not actively collect personal data on this demo site. Any analytics or tracking are disabled. If you provide feedback through the Contact form, it is stored temporarily to help us improve the experience.",
+        "If you register, we store your name, email address, a hash of your password, and the optional picture address and bio. If you use the Contact form, we store what you enter so that we can answer. There are no analytics. To stop abuse, your IP address is kept for up to about an hour after you sign in or send a message.",
     },
     {
       title: "Cookies & Tracking",
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
     {
       title: "Your Rights",
       content:
-        "You have the right to request a copy of your data, correct inaccuracies, or request deletion. Contact us via the Contact page to exercise these rights.",
+        "You have the right to request a copy of your data, correct inaccuracies, or request deletion. Write to us on the Contact page to exercise these rights.",
     },
     {
       title: "Changes to This Policy",
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
           We respect your privacy. This policy explains how we collect, use, and
           protect your information.
         </p>
-        <p className="text-xs text-gray-500">Last updated: December 10, 2025</p>
+        <p className="text-xs text-gray-500">Last updated: December 29, 2026</p>
       </header>
 
       <div className="space-y-4">
@@ -71,7 +71,7 @@ export default function PrivacyPage() {
         <h2 className="text-lg font-semibold text-gray-900">Questions?</h2>
         <p className="text-gray-700 leading-relaxed">
           If you have concerns about your privacy or how we handle your data,
-          please reach out via the Contact page. We'll respond within 24 hours.
+          please reach out via the Contact page.
         </p>
         <a
           href="/contact"

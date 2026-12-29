@@ -5,6 +5,14 @@
       "destination": "https://blogapi-gamma.vercel.app/api/$1"
     },
     {
+      "source": "/post/:slug",
+      "destination": "https://blogapi-gamma.vercel.app/pages/post/:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://blogapi-gamma.vercel.app/sitemap.xml"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

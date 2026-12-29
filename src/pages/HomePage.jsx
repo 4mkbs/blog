@@ -112,7 +112,7 @@ export default function HomePage() {
         {/* Responsive grid: 2/3/4/5 columns on sm/md/lg/xl.
             Second item (index 1) spans two columns on screens >= sm. */}
         {posts.length > 0 && (
-          <div className="grid gap-3 sm:gap-4 md:gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xxl:grid-cols-5">
+          <div className="grid gap-3 sm:gap-4 md:gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
             {posts.map((post, idx) => {
               const isSecond = idx === 1;
               const desc = String(post.description || "");

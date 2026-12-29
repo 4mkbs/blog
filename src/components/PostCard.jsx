@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { PLACEHOLDER_IMAGE, showPlaceholder } from "../utils/image";
-import { sanitizeText } from "../utils/sanitize";
 
 export default function PostCard({ post }) {
   const { _id, slug, title, excerpt, coverImage, category, author, createdAt } =
@@ -42,11 +41,11 @@ export default function PostCard({ post }) {
             </div>
 
             <h3 className="text-base md:text-lg font-semibold text-gray-900 mb-2 leading-snug line-clamp-2">
-              {sanitizeText(title)}
+              {title}
             </h3>
 
             <p className="text-sm text-gray-600 mb-2 line-clamp-3">
-              {sanitizeText(excerpt)}
+              {excerpt}
             </p>
           </div>
 

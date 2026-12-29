@@ -287,6 +287,16 @@ export default function Navbar() {
                   >
                     📝 ড্যাশবোর্ড
                   </Link>
+                  {user.isAdmin && (
+                    <Link
+                      to="/messages"
+                      role="menuitem"
+                      className="px-3 py-2 rounded text-sm hover:bg-gray-100"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      📨 বার্তা
+                    </Link>
+                  )}
                   <Link
                     to="/profile"
                     role="menuitem"

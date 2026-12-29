@@ -2,27 +2,19 @@ export default function HelpPage() {
   const faqItems = [
     {
       q: "How do I search for posts?",
-      a: "Use the search bar in the navbar to find posts by title, topic, or tag. Results appear instantly on the home page.",
+      a: "Type in the search bar at the top and press Enter. Search looks at the title, text, category and tags. You can also pick a category on the home page, or a tag on any post.",
     },
     {
-      q: "Can I save or bookmark posts?",
-      a: "Currently, posts are displayed as read-only. Future versions will include user accounts and saved collections.",
+      q: "How do I write a post?",
+      a: "Register or sign in, open the dashboard from the menu, fill in the title and content, and publish. The post is public right away. Only you can edit or delete it.",
     },
     {
-      q: "How often are new posts published?",
-      a: "This is a sample site with placeholder content. In a real setup, posting frequency depends on your editorial calendar.",
+      q: "Can I use formatting in a post?",
+      a: "Yes. Plain text keeps its line breaks, and simple HTML such as h2, p, ul, a, img and pre also works. Use the preview in the dashboard to check it.",
     },
     {
       q: "How do I contact you?",
-      a: "Head to the Contact page (link in the menu) to send a message. We typically respond within 24 hours.",
-    },
-    {
-      q: "Is there a mobile app?",
-      a: "This site is fully responsive and works great on mobile browsers. A dedicated app may come in the future.",
-    },
-    {
-      q: "Can I contribute or write for mkbs?",
-      a: "Check the Contact page or follow us on social media for submission guidelines and collaboration opportunities.",
+      a: "Open the Contact page from the menu and send a message.",
     },
   ];
 
@@ -34,8 +26,7 @@ export default function HelpPage() {
           Answers to common questions
         </h1>
         <p className="text-gray-700 leading-relaxed max-w-2xl mx-auto">
-          Can't find what you're looking for? Reach out on the Contact page or
-          check our social channels.
+          Can't find what you're looking for? Send a message on the Contact page.
         </p>
       </header>
 

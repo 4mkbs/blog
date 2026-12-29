@@ -1,139 +1,114 @@
+import { useEffect, useState } from "react";
+import { GITHUB_URL } from "../utils/links";
+import { messagesAPI } from "../services/api";
+
+const EMPTY = { name: "", email: "", subject: "", message: "" };
+const FIELDS = [
+  { name: "name", label: "Full name", type: "text", autoComplete: "name", maxLength: 100 },
+  { name: "email", label: "Email address", type: "email", autoComplete: "email", maxLength: 254 },
+  { name: "subject", label: "Subject", type: "text", maxLength: 200 },
+];
+const inputClass =
+  "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent";
+
 export default function ContactPage() {
+  const [form, setForm] = useState(EMPTY);
+  const [status, setStatus] = useState("idle"); // idle, sending, sent
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    document.title = "Contact - mkbs.media";
+  }, []);
+
+  const change = ({ target }) => {
+    setForm((prev) => ({ ...prev, [target.name]: target.value }));
+    if (status === "sent") setStatus("idle");
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setStatus("sending");
+    try {
+      await messagesAPI.send(form);
+      setForm(EMPTY);
+      setStatus("sent");
+    } catch (err) {
+      // The text stays in the form, so nothing has to be typed again
+      setError(err.response?.data?.message || "Your message was not sent. Please try again.");
+      setStatus("idle");
+    }
+  };
+
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-      <header className="space-y-3 text-center">
-        <p className="text-sm font-semibold text-indigo-600">Get in touch</p>
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 leading-tight">
-          We'd love to hear from you
-        </h1>
-        <p className="text-gray-700 leading-relaxed max-w-2xl mx-auto">
-          Have feedback, questions, or just want to say hello? Drop us a line
-          and we'll get back to you as soon as we can.
+    <main className="max-w-2xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <header className="space-y-3">
+        <h1 className="text-3xl font-bold text-gray-900 leading-tight">Contact</h1>
+        <p className="text-gray-700 leading-relaxed">
+          Send feedback or a question. The reply goes to the email address you enter.
         </p>
       </header>
 
-      <div className="grid gap-8 md:grid-cols-[2fr,1fr]">
-        <form className="space-y-5 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-          <div>
-            <label
-              htmlFor="name"
-              className="block text-sm font-semibold text-gray-900 mb-2"
-            >
-              Full name
+      <form
+        onSubmit={submit}
+        className="space-y-5 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm"
+      >
+        {FIELDS.map(({ name, label, ...input }) => (
+          <div key={name}>
+            <label htmlFor={name} className="block text-sm font-semibold text-gray-900 mb-2">
+              {label}
             </label>
             <input
-              id="name"
-              type="text"
+              id={name}
+              name={name}
+              value={form[name]}
+              onChange={change}
               required
-              placeholder="Your name"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+              className={inputClass}
+              {...input}
             />
           </div>
-
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-semibold text-gray-900 mb-2"
-            >
-              Email address
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              placeholder="you@example.com"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="subject"
-              className="block text-sm font-semibold text-gray-900 mb-2"
-            >
-              Subject
-            </label>
-            <input
-              id="subject"
-              type="text"
-              required
-              placeholder="What is this about?"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="message"
-              className="block text-sm font-semibold text-gray-900 mb-2"
-            >
-              Message
-            </label>
-            <textarea
-              id="message"
-              required
-              rows={5}
-              placeholder="Your message here..."
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full rounded-lg bg-indigo-500 text-white font-semibold py-2 hover:bg-indigo-400 transition"
-          >
-            Send message
-          </button>
-          <p className="text-xs text-gray-500 text-center">
-            We'll respond within 24 hours.
-          </p>
-        </form>
-
-        <div className="space-y-5">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm space-y-3">
-            <h3 className="text-sm font-semibold text-gray-900">Email</h3>
-            <a
-              href="mailto:hello@mkbs.media"
-              className="text-indigo-600 font-semibold hover:text-indigo-500"
-            >
-              hello@mkbs.media
-            </a>
-            <p className="text-xs text-gray-600">
-              Best for longer queries and feedback.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm space-y-3">
-            <h3 className="text-sm font-semibold text-gray-900">Follow us</h3>
-            <div className="flex gap-3">
-              {[
-                {
-                  label: "X",
-                  href: "https://twitter.com/mkbs_media",
-                  badge: "X",
-                },
-                { label: "Facebook", href: "https://facebook.com", badge: "f" },
-                { label: "GitHub", href: "https://github.com", badge: "gh" },
-              ].map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={item.label}
-                  title={item.label}
-                  className="w-10 h-10 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold flex items-center justify-center hover:bg-indigo-50 hover:text-indigo-600 transition"
-                >
-                  {item.badge}
-                </a>
-              ))}
-            </div>
-            <p className="text-xs text-gray-600">
-              Quick updates and community chat.
-            </p>
-          </div>
+        ))}
+        <div>
+          <label htmlFor="message" className="block text-sm font-semibold text-gray-900 mb-2">
+            Message
+          </label>
+          <textarea
+            id="message"
+            name="message"
+            value={form.message}
+            onChange={change}
+            required
+            rows={6}
+            maxLength={5000}
+            className={inputClass}
+          />
         </div>
-      </div>
+
+        <button
+          type="submit"
+          disabled={status === "sending"}
+          className="w-full rounded-lg bg-indigo-600 text-white font-semibold py-2 hover:bg-indigo-500 disabled:opacity-60 transition"
+        >
+          {status === "sending" ? "Sending..." : "Send message"}
+        </button>
+        <p role="status" className="text-sm text-green-700">
+          {status === "sent" && "Your message was sent. Thank you."}
+        </p>
+        {error && (
+          <p role="alert" className="text-sm text-red-700">
+            {error}
+          </p>
+        )}
+      </form>
+
+      <p className="text-sm text-gray-600">
+        Found a bug? You can also report it on{" "}
+        <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="text-indigo-600 underline">
+          GitHub
+        </a>
+        .
+      </p>
     </main>
   );
 }

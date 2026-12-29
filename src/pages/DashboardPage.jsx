@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { usePosts } from "../hooks/usePosts";
 import { postsAPI } from "../services/api";
+import { postHtml } from "../utils/sanitize";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -141,12 +142,14 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <input
                 placeholder="শিরোনাম *"
+              aria-label="শিরোনাম"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
               />
               <input
                 placeholder="ক্যাটেগরি"
+              aria-label="ক্যাটেগরি"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
@@ -154,18 +157,21 @@ export default function DashboardPage() {
             </div>
             <input
               placeholder="কভার ইমেজ URL"
+              aria-label="কভার ইমেজ URL"
               value={form.coverImage}
               onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
             />
             <input
               placeholder="ট্যাগ (কমা দিয়ে আলাদা করুন)"
+              aria-label="ট্যাগ (কমা দিয়ে আলাদা করুন)"
               value={form.tags}
               onChange={(e) => setForm({ ...form, tags: e.target.value })}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
             />
             <textarea
               placeholder="এক্সার্প্ট"
+              aria-label="এক্সার্প্ট"
               value={form.excerpt}
               onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
@@ -173,11 +179,24 @@ export default function DashboardPage() {
             />
             <textarea
               placeholder="সম্পূর্ণ কন্টেন্ট *"
+              aria-label="সম্পূর্ণ কন্টেন্ট"
               value={form.content}
               onChange={(e) => setForm({ ...form, content: e.target.value })}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
               rows={8}
             />
+            <p className="text-xs text-gray-500">
+              সাধারণ লেখা বা HTML দুটোই চলবে, যেমন &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;pre&gt;।
+            </p>
+            {form.content.trim() && (
+              <details className="border border-gray-200 rounded-lg p-4">
+                <summary className="cursor-pointer text-sm font-medium text-gray-700">প্রিভিউ</summary>
+                <div
+                  className="prose max-w-none break-words mt-4"
+                  dangerouslySetInnerHTML={{ __html: postHtml(form.content) }}
+                />
+              </details>
+            )}
 
             <div className="flex items-center gap-3">
               <button
