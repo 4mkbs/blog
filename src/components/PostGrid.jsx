@@ -2,10 +2,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SMALL, mosaic } from "../utils/mosaic";
 import PostCard from "./PostCard";
 
-const columnsFor = (width) => (width < 640 ? 2 : width < 1000 ? 3 : width < 1600 ? 4 : 5);
+// An even number, so that a big card can stand in the middle
+const columnsFor = (width) => (width < 740 ? 2 : 4);
 
 const GAP = 8;
-const MAX_CARD = 480;
+// The widest a card gets on a very large screen, and in a list of only a few posts
+const MAX_CARD = 640;
+const MAX_CARD_IN_SHORT_LIST = 480;
 // The smallest card has room for its text, and a picture that keeps its proportions
 const smallHeight = (cardWidth) => cardWidth * 0.6 + 105;
 const rowHeight = (cardWidth) => Math.round((smallHeight(cardWidth) - GAP * (SMALL - 1)) / SMALL);
@@ -26,7 +29,7 @@ export default function PostGrid({ posts, loading = false }) {
   const shown = loading ? WAITING : posts;
   const mostColumns = columnsFor(width);
   const { columns, tiles } = useMemo(() => mosaic(shown.map((post) => post._id), mostColumns), [shown, mostColumns]);
-  const gridWidth = Math.min(width, columns * MAX_CARD);
+  const gridWidth = Math.min(width, columns * (columns < mostColumns ? MAX_CARD_IN_SHORT_LIST : MAX_CARD));
   const cardWidth = (gridWidth - GAP * (columns - 1)) / columns;
 
   // Cards float in when they first come on the screen, a few together one after another

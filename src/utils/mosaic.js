@@ -4,14 +4,14 @@ export const SMALL = 3;
 // [columns, rows]. The heights are close to each other, so that no picture becomes a
 // flat strip or a tall column.
 const SHAPES = [[1, SMALL], [1, 4], [2, 5]];
-const TALL = 1;
+const CARD = 0;
 const BIG = 2;
 
 // Posts come in pages of 12. Every page is a block with a straight bottom edge, so
 // loading more posts does not move the ones already on the screen.
 const BLOCK = 12;
 // The share of small cards to aim for, and how far from it is still fine
-const SHARE = 2 / 3;
+const SHARE = 0.7;
 const NEAR = 0.09;
 const MAX_STEPS = 3000;
 
@@ -92,15 +92,14 @@ const block = (ids, columns, { near = 1, first = false } = {}) => {
     }
     return null;
   };
-  if (!first) return place([], near);
-  // The newest post is big, with a tall one beside it, so the first screen starts strong
-  const beside = columns > 3 && random() < 0.5 ? [BIG, undefined, TALL] : [BIG, TALL];
-  return place(beside, NEAR) ?? place([BIG], NEAR) ?? place(beside, 2 * NEAR) ?? place([BIG], 2 * NEAR) ?? place([], near);
+  // The first screen has a big card in the middle and small ones around it
+  const lead = columns === 4 ? [CARD, BIG, CARD] : columns === 2 ? [CARD, CARD, BIG] : [];
+  return (first && place(lead, 2 * NEAR)) || place([], near);
 };
 
 /**
  * Tiles of different sizes that fill a grid completely: { row, column, w, h } for
- * every id, in order. About two thirds are small. A few ids may get fewer columns,
+ * every id, in order. About 70% are small. A few ids may get fewer columns,
  * because they cannot fill more.
  */
 export const mosaic = (ids, mostColumns) => {
