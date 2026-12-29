@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -15,6 +16,9 @@ import DashboardPage from "./pages/DashboardPage";
 import ProfilePage from "./pages/ProfilePage";
 import MessagesPage from "./pages/MessagesPage";
 import NotFoundPage from "./pages/NotFoundPage";
+
+// The text editor is large, and most visitors never open it
+const EditorPage = lazy(() => import("./pages/EditorPage"));
 
 function App() {
   return (
@@ -48,6 +52,16 @@ function App() {
             element={
               <PrivateRoute>
                 <MessagesPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/write/:id?"
+            element={
+              <PrivateRoute>
+                <Suspense fallback={<p className="p-12 text-center text-gray-600">লোড হচ্ছে...</p>}>
+                  <EditorPage />
+                </Suspense>
               </PrivateRoute>
             }
           />

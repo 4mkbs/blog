@@ -33,3 +33,12 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-gray-400;
 }
+
+/* The hint in an empty text editor */
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  @apply float-left h-0 text-gray-400 pointer-events-none;
+}
+.ProseMirror-selectednode {
+  @apply outline-2 outline-blue-400;
+}

@@ -280,6 +280,14 @@ export default function Navbar() {
               {user ? (
                 <>
                   <Link
+                    to="/write"
+                    role="menuitem"
+                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    ✍️ নতুন লেখা
+                  </Link>
+                  <Link
                     to="/dashboard"
                     role="menuitem"
                     className="px-3 py-2 rounded text-sm hover:bg-gray-100"

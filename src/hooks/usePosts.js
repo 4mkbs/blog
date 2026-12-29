@@ -5,15 +5,17 @@ const messageOf = (err, fallback) => err.response?.data?.message || fallback;
 
 /**
  * Loads posts page by page. The API does the searching and filtering, so results
- * cover every post and not only the ones already on screen.
+ * cover every post and not only the ones already on screen. With `mine` ("all",
+ * "published" or "draft") it lists the signed-in person's own posts instead.
  */
-export function usePosts({ search = "", category = "", tag = "", author = "", limit = 12 } = {}) {
+export function usePosts({ search = "", category = "", tag = "", author = "", mine = "", limit = 12 } = {}) {
   const [state, setState] = useState({ key: null, posts: [], pagination: null, error: null });
   const [loadingMore, setLoadingMore] = useState(false);
-  const key = JSON.stringify([search, category, tag, author, limit]);
+  const key = JSON.stringify([search, category, tag, author, mine, limit]);
 
   const fetchPage = useCallback(
     async (page) => {
+      if (mine) return (await postsAPI.getAllMine({ status: mine, page, limit })).data;
       const params = {
         page,
         limit,
@@ -25,7 +27,7 @@ export function usePosts({ search = "", category = "", tag = "", author = "", li
       };
       return (await postsAPI.getAll(params)).data;
     },
-    [search, category, tag, author, limit]
+    [search, category, tag, author, mine, limit]
   );
 
   useEffect(() => {

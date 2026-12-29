@@ -2,11 +2,12 @@ import { Link } from "react-router-dom";
 import { PLACEHOLDER_IMAGE, showPlaceholder } from "../utils/image";
 
 export default function PostCard({ post }) {
-  const { _id, slug, title, excerpt, coverImage, category, author, createdAt } =
+  const { _id, slug, title, excerpt, coverImage, category, author } =
     post;
   const postUrl = slug ? `/post/${slug}` : `/post/${_id}`;
 
-  const formattedDate = new Date(createdAt).toLocaleDateString("bn-BD", {
+  const date = post.publishedAt ?? post.createdAt;
+  const formattedDate = new Date(date).toLocaleDateString("bn-BD", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -35,7 +36,7 @@ export default function PostCard({ post }) {
         <div className="p-4 flex flex-col justify-between gap-3 flex-1">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <time className="text-xs text-gray-400" dateTime={createdAt}>
+              <time className="text-xs text-gray-400" dateTime={date}>
                 {formattedDate}
               </time>
             </div>

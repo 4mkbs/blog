@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import ImageField from "../components/ImageField";
 import { useAuth } from "../context/AuthContext";
 
 export default function ProfilePage() {
@@ -96,27 +97,12 @@ export default function ProfilePage() {
             </div>
 
             {/* Avatar */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                প্রোফাইল ছবি (URL)
-              </label>
-              <input
-                type="url"
-                value={form.avatar}
-                onChange={(e) => setForm({ ...form, avatar: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
-                placeholder="https://example.com/avatar.jpg"
-              />
-              {form.avatar && (
-                <div className="mt-3">
-                  <img
-                    src={form.avatar}
-                    alt="Avatar preview"
-                    className="h-20 w-20 rounded-full object-cover border border-gray-300"
-                  />
-                </div>
-              )}
-            </div>
+            <ImageField
+              round
+              label="প্রোফাইল ছবি"
+              value={form.avatar}
+              onChange={(avatar) => setForm({ ...form, avatar })}
+            />
 
             {/* Bio */}
             <div>

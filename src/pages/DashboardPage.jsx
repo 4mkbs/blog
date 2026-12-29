@@ -1,293 +1,121 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { Link } from "react-router-dom";
 import { usePosts } from "../hooks/usePosts";
 import { postsAPI } from "../services/api";
-import { postHtml } from "../utils/sanitize";
+
+const TABS = [
+  ["all", "সব"],
+  ["published", "প্রকাশিত"],
+  ["draft", "ড্রাফট"],
+];
+
+const STATUS = {
+  draft: ["ড্রাফট", "bg-gray-100 text-gray-700"],
+  hidden: ["মডারেটর লুকিয়েছেন", "bg-amber-100 text-amber-800"],
+};
+
+const day = (date) => new Date(date).toLocaleDateString("bn-BD");
 
 export default function DashboardPage() {
-  const { user } = useAuth();
-  const {
-    posts,
-    total,
-    loading,
-    error: loadError,
-    hasMore,
-    loadingMore,
-    loadMore,
-    reload,
-  } = usePosts({ author: user._id });
-  const [editing, setEditing] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState(null);
+  const [status, setStatus] = useState("all");
+  const { posts, total, loading, error: loadError, hasMore, loadingMore, loadMore, reload } =
+    usePosts({ mine: status });
   const [error, setError] = useState(null);
-  const [form, setForm] = useState({
-    title: "",
-    excerpt: "",
-    content: "",
-    category: "",
-    coverImage: "",
-    tags: "",
-  });
 
   useEffect(() => {
-    document.title = "Dashboard — My Posts";
+    document.title = "আমার লেখা - mkbs.media";
   }, []);
 
-  const startCreate = () => {
-    setEditing(null);
+  const remove = async (post) => {
+    if (!confirm(`"${post.title || "শিরোনামহীন"}" মুছে ফেলবেন? এটি আর ফেরত আনা যাবে না।`)) return;
     setError(null);
-    setMessage(null);
-    setForm({
-      title: "",
-      excerpt: "",
-      content: "",
-      category: "",
-      coverImage: "",
-      tags: "",
-    });
-  };
-
-  const startEdit = (post) => {
-    setEditing(post._id);
-    setError(null);
-    setMessage(null);
-    setForm({
-      title: post.title || "",
-      excerpt: post.excerpt || "",
-      content: post.content || "",
-      category: post.category || "",
-      coverImage: post.coverImage || "",
-      tags: (post.tags || []).join(", "),
-    });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const save = async (e) => {
-    e.preventDefault();
-    setError(null);
-    setMessage(null);
-    if (!form.title) return setError("Title is required");
-    if (!form.content) return setError("Content is required");
-
     try {
-      setSubmitting(true);
-      const tags = form.tags.split(",").map((t) => t.trim()).filter(Boolean);
-      const post = { ...form, tags: [...new Set(tags)] };
-      if (editing) {
-        await postsAPI.update(editing, post);
-        setMessage("Post updated successfully!");
-      } else {
-        await postsAPI.create(post);
-        setMessage("Post created successfully!");
-      }
-      setEditing(null);
-      setForm({
-        title: "",
-        excerpt: "",
-        content: "",
-        category: "",
-        coverImage: "",
-        tags: "",
-      });
+      await postsAPI.delete(post._id);
       await reload();
-      setTimeout(() => setMessage(null), 3000);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to save post");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const remove = async (id) => {
-    if (!confirm("Are you sure you want to delete this post?")) return;
-    try {
-      await postsAPI.delete(id);
-      setMessage("Post deleted successfully!");
-      await reload();
-      setTimeout(() => setMessage(null), 3000);
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to delete post");
+      setError(err.response?.data?.message || "মোছা যায়নি। আবার চেষ্টা করুন।");
     }
   };
 
   return (
     <main className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-semibold text-gray-900">আমার পোস্ট</h1>
-          <button
-            onClick={startCreate}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-          >
-            নতুন পোস্ট
-          </button>
+      <div className="max-w-4xl mx-auto space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-semibold text-gray-900">
+            আমার লেখা{total > 0 && ` (${total.toLocaleString("bn-BD")})`}
+          </h1>
+          <Link to="/write" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            নতুন লেখা
+          </Link>
         </div>
-
-        {message && (
-          <div className="mb-6 text-sm text-green-700 bg-green-50 p-4 rounded">
-            {message}
-          </div>
-        )}
+        <div className="flex gap-2" role="group" aria-label="লেখার ধরন">
+          {TABS.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={value === status}
+              onClick={() => setStatus(value)}
+              className={`px-3 py-1 rounded-full text-sm border ${
+                value === status
+                  ? "bg-blue-600 border-blue-600 text-white"
+                  : "bg-white border-gray-300 text-gray-700 hover:bg-gray-100"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         {(error || loadError) && (
-          <div className="mb-6 text-sm text-red-700 bg-red-50 p-4 rounded">
-            {error || loadError}
+          <p role="alert" className="text-sm text-red-700 bg-red-50 p-4 rounded">{error || loadError}</p>
+        )}
+        {loading && <p className="text-gray-600">লোড হচ্ছে...</p>}
+        {!loading && !loadError && posts.length === 0 && (
+          <p className="bg-white border border-gray-200 rounded-lg p-8 text-center text-gray-600">
+            এখানে এখনো কোনো লেখা নেই।
+          </p>
+        )}
+        <ul className="space-y-3">
+          {posts.map((post) => (
+            <li key={post._id} className="bg-white border border-gray-200 rounded-lg p-4 flex flex-wrap items-start gap-4">
+              <div className="flex-1 min-w-0 basis-60">
+                <h2 className="text-lg font-semibold text-gray-900 break-words">
+                  {post.status === "published" || !post.status ? (
+                    <Link to={`/post/${post.slug}`} className="hover:underline">{post.title}</Link>
+                  ) : (
+                    post.title || "শিরোনামহীন"
+                  )}
+                </h2>
+                {post.excerpt && <p className="text-sm text-gray-600 mt-1 line-clamp-2">{post.excerpt}</p>}
+                <p className="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-600">
+                  {STATUS[post.status] && (
+                    <span className={`px-2 py-1 rounded ${STATUS[post.status][1]}`}>{STATUS[post.status][0]}</span>
+                  )}
+                  {post.category && <span>{post.category}</span>}
+                  <span>
+                    {post.status === "draft"
+                      ? `শেষ পরিবর্তন ${day(post.updatedAt)}`
+                      : day(post.publishedAt ?? post.createdAt)}
+                  </span>
+                </p>
+              </div>
+              <div className="flex gap-2 text-sm">
+                <Link to={`/write/${post._id}`} className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100">
+                  এডিট
+                </Link>
+                <button type="button" onClick={() => remove(post)} className="px-3 py-1 text-red-700 border border-red-200 rounded hover:bg-red-50">
+                  মুছুন
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {hasMore && (
+          <div className="text-center">
+            <button type="button" onClick={loadMore} disabled={loadingMore} className="px-4 py-2 border border-gray-300 rounded-lg bg-white hover:bg-gray-100 disabled:opacity-60">
+              {loadingMore ? "লোড হচ্ছে..." : "আরও দেখুন"}
+            </button>
           </div>
         )}
-
-        <section className="bg-white rounded-lg shadow-md p-6 mb-8">
-          <h2 className="text-lg font-semibold mb-4">
-            {editing ? "পোস্ট এডিট করুন" : "নতুন পোস্ট লিখুন"}
-          </h2>
-          <form onSubmit={save} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input
-                placeholder="শিরোনাম *"
-              aria-label="শিরোনাম"
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
-              />
-              <input
-                placeholder="ক্যাটেগরি"
-              aria-label="ক্যাটেগরি"
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
-              />
-            </div>
-            <input
-              placeholder="কভার ইমেজ URL"
-              aria-label="কভার ইমেজ URL"
-              value={form.coverImage}
-              onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
-            />
-            <input
-              placeholder="ট্যাগ (কমা দিয়ে আলাদা করুন)"
-              aria-label="ট্যাগ (কমা দিয়ে আলাদা করুন)"
-              value={form.tags}
-              onChange={(e) => setForm({ ...form, tags: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
-            />
-            <textarea
-              placeholder="এক্সার্প্ট"
-              aria-label="এক্সার্প্ট"
-              value={form.excerpt}
-              onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
-              rows={3}
-            />
-            <textarea
-              placeholder="সম্পূর্ণ কন্টেন্ট *"
-              aria-label="সম্পূর্ণ কন্টেন্ট"
-              value={form.content}
-              onChange={(e) => setForm({ ...form, content: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
-              rows={8}
-            />
-            <p className="text-xs text-gray-500">
-              সাধারণ লেখা বা HTML দুটোই চলবে, যেমন &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;pre&gt;।
-            </p>
-            {form.content.trim() && (
-              <details className="border border-gray-200 rounded-lg p-4">
-                <summary className="cursor-pointer text-sm font-medium text-gray-700">প্রিভিউ</summary>
-                <div
-                  className="prose max-w-none break-words mt-4"
-                  dangerouslySetInnerHTML={{ __html: postHtml(form.content) }}
-                />
-              </details>
-            )}
-
-            <div className="flex items-center gap-3">
-              <button
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-60"
-                type="submit"
-                disabled={submitting}
-              >
-                {submitting
-                  ? "সংরক্ষণ হচ্ছে..."
-                  : editing
-                  ? "আপডেট করুন"
-                  : "প্রকাশ করুন"}
-              </button>
-              {editing && (
-                <button
-                  type="button"
-                  onClick={startCreate}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100"
-                >
-                  বাতিল করুন
-                </button>
-              )}
-            </div>
-          </form>
-        </section>
-
-        <section>
-          <h2 className="text-lg font-semibold mb-4">
-            আমার সব পোস্ট{total > 0 && ` (${total.toLocaleString("bn-BD")})`}
-          </h2>
-          {loading ? (
-            <div className="bg-white rounded-lg shadow-md p-8 text-center">
-              <p className="text-gray-500">লোড হচ্ছে...</p>
-            </div>
-          ) : posts.length === 0 && !loadError ? (
-            <div className="bg-white rounded-lg shadow-md p-8 text-center">
-              <p className="text-gray-500">এখনো কোনো পোস্ট নেই</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4">
-              {posts.map((post) => (
-                <div
-                  key={post._id}
-                  className="bg-white rounded-lg shadow-md p-4"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-gray-900">
-                        {post.title}
-                      </h3>
-                      <p className="text-sm text-gray-600 mt-1 line-clamp-2">
-                        {post.excerpt}
-                      </p>
-                      <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
-                        <span>{post.category && `📁 ${post.category}`}</span>
-                        <span>
-                          {new Date(post.createdAt).toLocaleDateString("bn-BD")}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 ml-4">
-                      <button
-                        onClick={() => startEdit(post)}
-                        className="px-3 py-1 bg-yellow-400 text-gray-900 rounded text-sm hover:bg-yellow-500"
-                      >
-                        এডিট
-                      </button>
-                      <button
-                        onClick={() => remove(post._id)}
-                        className="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600"
-                      >
-                        মুছুন
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          {hasMore && (
-            <div className="mt-6 text-center">
-              <button
-                onClick={loadMore}
-                disabled={loadingMore}
-                className="px-4 py-2 border border-gray-300 rounded-lg bg-white hover:bg-gray-100 disabled:opacity-60"
-              >
-                {loadingMore ? "লোড হচ্ছে..." : "আরও দেখুন"}
-              </button>
-            </div>
-          )}
-        </section>
       </div>
     </main>
   );

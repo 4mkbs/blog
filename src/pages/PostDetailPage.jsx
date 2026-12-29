@@ -63,9 +63,10 @@ export default function PostDetailPage() {
     );
   }
 
-  const { title, content, coverImage, category, tags, author, createdAt } =
+  const { title, content, coverImage, category, tags, author } =
     post;
-  const formattedDate = new Date(createdAt).toLocaleDateString("en-US", {
+  const date = post.publishedAt ?? post.createdAt;
+  const formattedDate = new Date(date).toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
     year: "numeric",
@@ -116,7 +117,7 @@ export default function PostDetailPage() {
                 <p className="font-medium text-gray-900">
                   {author?.name || "Anonymous"}
                 </p>
-                <time dateTime={createdAt} className="text-xs">
+                <time dateTime={date} className="text-xs">
                   {formattedDate}
                 </time>
               </div>

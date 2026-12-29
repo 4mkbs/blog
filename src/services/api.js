@@ -78,9 +78,16 @@ export const postsAPI = {
   getById: (id) => apiClient.get(`/posts/${id}`),
   getBySlug: (slug) => apiClient.get(`/posts/slug/${slug}`),
   getRelated: (id) => apiClient.get(`/posts/${id}/related`),
+  getAllMine: (params) => apiClient.get("/posts/mine", { params }),
+  getMine: (id) => apiClient.get(`/posts/mine/${id}`),
   create: (data) => apiClient.post("/posts", data),
   update: (id, data) => apiClient.put(`/posts/${id}`, data),
   delete: (id) => apiClient.delete(`/posts/${id}`),
+};
+
+// Pictures
+export const mediaAPI = {
+  upload: (blob) => apiClient.post("/media", blob, { headers: { "Content-Type": blob.type } }),
 };
 
 // Users API
