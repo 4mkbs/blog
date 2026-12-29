@@ -32,7 +32,7 @@ export default function PostCard({ post, style, wide, tall }) {
           </span>
         </div>
         <div className="shrink-0 space-y-1.5 p-3 sm:px-4">
-          <h3 className={`font-semibold leading-snug text-gray-900 break-words ${wide && tall ? "text-lg sm:text-2xl line-clamp-3" : "text-sm sm:text-base line-clamp-2"}`}>
+          <h3 className={`font-semibold leading-snug text-gray-900 break-words ${wide ? "text-lg sm:text-2xl line-clamp-3" : "text-sm sm:text-base line-clamp-2"}`}>
             {title}
           </h3>
           {tall && excerpt && (

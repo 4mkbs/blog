@@ -1,12 +1,12 @@
-// [columns, rows, how often]
+// [columns, rows, how often]. None is wider than it is high: that would cut its
+// picture down to a flat strip.
 const SHAPES = [
-  [1, 1, 45],
-  [2, 1, 20],
-  [1, 2, 20],
-  [2, 2, 15],
+  [1, 1, 50],
+  [1, 2, 25],
+  [2, 2, 25],
 ];
 const TOTAL = SHAPES.reduce((sum, [, , share]) => sum + share, 0);
-const MAX_TAIL = 6;
+const MAX_TAIL = 8;
 
 const hash = (text) => {
   let value = 2166136261;
@@ -49,6 +49,7 @@ const finish = (rows, columns, count, shapes) => {
 /**
  * Tiles of different sizes that fill a grid completely: { row, column, w, h } for
  * every id, in order. Only as many of the last tiles as needed get another shape.
+ * Needs at least as many ids as columns.
  */
 export const mosaic = (ids, columns) => {
   const steps = [{ rows: [], tile: null }];
@@ -56,14 +57,10 @@ export const mosaic = (ids, columns) => {
   const tiles = steps.slice(1).map((step) => step.tile);
   if (isFull(steps.at(-1).rows)) return tiles;
 
-  const small = SHAPES.map(([w, h]) => [w, h]);
-  const wide = Array.from({ length: columns }, (_, i) => [i + 1, 1]);
-  for (const shapes of [small, wide]) {
-    for (let count = 1; count <= Math.min(ids.length, MAX_TAIL); count += 1) {
-      const start = ids.length - count;
-      const tail = finish(steps[start].rows, columns, count, shapes);
-      if (tail) return [...tiles.slice(0, start), ...tail];
-    }
+  for (let count = 1; count <= Math.min(ids.length, MAX_TAIL); count += 1) {
+    const start = ids.length - count;
+    const tail = finish(steps[start].rows, columns, count, SHAPES);
+    if (tail) return [...tiles.slice(0, start), ...tail];
   }
   return tiles;
 };
