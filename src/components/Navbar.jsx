@@ -164,7 +164,7 @@ export default function Navbar() {
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2">
           <span className="text-2xl font-extrabold text-gray-900">mkbs</span>
-          <span className="text-xs text-gray-400">media</span>
+          <span className="text-xs text-gray-600">media</span>
         </Link>
 
         {/* Center: Search (hidden on small screens) */}
@@ -235,8 +235,8 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Right side: notifications and menu */}
-        <div ref={menuRef} className="relative flex items-center gap-3">
+        {/* Right side: colours, notifications and menu */}
+        <div ref={menuRef} className="relative flex items-center gap-1 sm:gap-3">
           {/* Mobile search icon (visible on small screens) */}
           <button
             type="button"
@@ -259,6 +259,7 @@ export default function Navbar() {
             </svg>
           </button>
 
+          <ThemeToggle />
           {user && <NotificationBell />}
 
           <button
@@ -301,7 +302,6 @@ export default function Navbar() {
                   <MenuLinks links={writerLinks(user)} onClick={() => setMenuOpen(false)} />
                   <hr className="my-2 border-gray-200" />
                   <MenuLinks links={SITE_LINKS} onClick={() => setMenuOpen(false)} />
-                  <ThemeToggle />
                   <hr className="my-2 border-gray-200" />
                   <button
                     onClick={() => {
@@ -318,7 +318,6 @@ export default function Navbar() {
                   <MenuLinks links={GUEST_LINKS} onClick={() => setMenuOpen(false)} />
                   <hr className="my-2 border-gray-200" />
                   <MenuLinks links={SITE_LINKS} onClick={() => setMenuOpen(false)} />
-                  <ThemeToggle />
                 </>
               )}
             </nav>

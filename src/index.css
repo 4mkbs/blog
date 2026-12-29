@@ -80,7 +80,7 @@ html.dark body,
 html.dark .bg-white {
   background-color: #191f2a;
 }
-html.dark :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, .text-indigo-600) {
+html.dark :is(.badge, .text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, .text-indigo-600) {
   color: #8ab8ff;
 }
 html.dark :is(.text-red-600, .text-red-700, .text-red-800) {

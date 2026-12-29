@@ -96,7 +96,7 @@ export default function RegisterPage() {
 
           <button
             type="submit"
-            className="w-full py-2 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700 disabled:opacity-60"
+            className="w-full py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-60"
             disabled={loading}
           >
             {loading ? "Processing..." : "রেজিস্টার"}

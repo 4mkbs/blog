@@ -6,8 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="alternate" type="application/rss+xml" title="mkbs.media" href="/rss.xml" />
     <script>
-      // Before the first paint, so the page does not flash
-      if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
+      // Before the first paint, so the page does not flash. Same rule as ThemeToggle.jsx.
+      const theme = localStorage.getItem("theme");
+      if (theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.classList.add("dark");
+      }
     </script>
     <title>mkbs.media</title>
   </head>
