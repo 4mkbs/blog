@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import AccountSettings from "../components/AccountSettings";
 import ImageField from "../components/ImageField";
 import { useAuth } from "../context/AuthContext";
 
@@ -127,6 +128,7 @@ export default function ProfilePage() {
             </button>
           </form>
         </div>
+        <AccountSettings />
       </div>
     </main>
   );

@@ -13,6 +13,10 @@
       "destination": "https://blogapi-gamma.vercel.app/sitemap.xml"
     },
     {
+      "source": "/rss.xml",
+      "destination": "https://blogapi-gamma.vercel.app/rss.xml"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

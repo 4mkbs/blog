@@ -74,6 +74,9 @@ export default function LoginPage() {
           </button>
         </form>
 
+        <Link to="/forgot-password" className="block mt-4 text-sm text-blue-600 hover:underline">
+          পাসওয়ার্ড ভুলে গেছেন?
+        </Link>
         <div className="mt-4 text-sm text-gray-600">
           নতুন ব্যবহারকারী?{" "}
           <Link to="/register" className="text-blue-600 hover:underline">

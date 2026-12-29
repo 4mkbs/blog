@@ -6,11 +6,19 @@ export default function HelpPage() {
     },
     {
       q: "How do I write a post?",
-      a: "Register or sign in, open the dashboard from the menu, fill in the title and content, and publish. The post is public right away. Only you can edit or delete it.",
+      a: "Register or sign in and choose ✍️ নতুন লেখা from the menu. Drafts save themselves and only you can see them. When you publish, the post is public right away. Only you can edit or delete it, but moderators can hide posts that break the rules.",
     },
     {
       q: "Can I use formatting in a post?",
-      a: "Yes. Plain text keeps its line breaks, and simple HTML such as h2, p, ul, a, img and pre also works. Use the preview in the dashboard to check it.",
+      a: "Yes. The buttons above the text add headings, bold, lists, quotes, code, links and pictures. You can also paste or drop pictures into the text.",
+    },
+    {
+      q: "I forgot my password. What now?",
+      a: "Open the sign-in page and choose পাসওয়ার্ড ভুলে গেছেন?. We email you a link that works for one hour.",
+    },
+    {
+      q: "How do I delete my account?",
+      a: "At the bottom of your profile. Your posts and comments are deleted too, and cannot be brought back.",
     },
     {
       q: "How do I contact you?",

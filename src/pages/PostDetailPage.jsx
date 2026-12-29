@@ -1,6 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { postHtml } from "../utils/sanitize";
+import Avatar from "../components/Avatar";
+import Comments from "../components/Comments";
+import FollowButton from "../components/FollowButton";
+import Reactions from "../components/Reactions";
+import ReportButton from "../components/ReportButton";
+import { useAuth } from "../context/AuthContext";
+import { postsAPI } from "../services/api";
+import { articleOf, readingMinutes } from "../utils/article";
+import { day, number } from "../utils/labels";
 import { usePost, useRelatedPosts } from "../hooks/usePosts";
 import { PLACEHOLDER_IMAGE, showPlaceholder } from "../utils/image";
 import RelatedPosts from "../components/RelatedPosts";
@@ -11,7 +19,42 @@ const SHARE_LINKS = [
   ["LinkedIn", "https://www.linkedin.com/sharing/share-offsite/?url="],
 ];
 
+/** Counts one visit per tab. The API leaves out the author's own. */
+const countView = (id) => {
+  const key = `viewed:${id}`;
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, "1");
+  postsAPI.addView(id).catch(() => sessionStorage.removeItem(key));
+};
+
+function Series({ post }) {
+  const [parts, setParts] = useState([]);
+  useEffect(() => {
+    if (!post.series) return;
+    let current = true;
+    postsAPI.getSeries(post._id).then(({ data }) => current && setParts(data), () => {});
+    return () => {
+      current = false;
+    };
+  }, [post._id, post.series]);
+
+  if (parts.length < 2) return null;
+  return (
+    <nav aria-label="সিরিজ" className="mb-8 p-4 border border-gray-200 rounded-lg bg-gray-50 text-sm">
+      <p className="font-semibold text-gray-900 mb-2">সিরিজ: {post.series}</p>
+      <ol className="list-decimal pl-5 space-y-1">
+        {parts.map(({ _id, slug, title }) => (
+          <li key={_id}>
+            {_id === post._id ? <span aria-current="page" className="font-medium text-gray-900">{title}</span> : <Link to={`/post/${slug}`} className="text-blue-700 hover:underline">{title}</Link>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 export default function PostDetailPage() {
+  const { user, loading: authLoading } = useAuth();
   const { slug } = useParams();
   const { post, loading, error } = usePost(slug);
   const { posts: relatedPosts, loading: relatedLoading } = useRelatedPosts(
@@ -22,8 +65,18 @@ export default function PostDetailPage() {
     if (post?.title) {
       document.title = `${post.title} - mkbs.media`;
     }
-    window.scrollTo(0, 0);
+    // A link to a section or the comments goes there once the article is in place
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
   }, [post]);
+
+  const article = useMemo(() => articleOf(post?.content), [post]);
+
+  // Waits for the sign-in, so that authors are recognised
+  useEffect(() => {
+    if (post && !authLoading) countView(post._id);
+  }, [post, authLoading]);
 
   if (loading) {
     return (
@@ -47,40 +100,34 @@ export default function PostDetailPage() {
       <div className="container-wrapper py-12">
         <div className="max-w-2xl mx-auto bg-red-50 border border-red-200 rounded-lg p-8 text-center">
           <h2 className="text-2xl font-bold text-red-700 mb-2">
-            Post Not Found
+            লেখাটি পাওয়া যায়নি
           </h2>
           <p className="text-red-600 mb-4">
-            {error || "The post you are looking for does not exist."}
+            {error}
           </p>
           <Link
             to="/"
             className="inline-block px-6 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-500 transition"
           >
-            Back to Home
+            প্রথম পাতায় যান
           </Link>
         </div>
       </div>
     );
   }
 
-  const { title, content, coverImage, category, tags, author } =
-    post;
+  const { title, coverImage, category, tags, author } = post;
   const date = post.publishedAt ?? post.createdAt;
-  const formattedDate = new Date(date).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
 
   return (
-    <main className="bg-[#F5F9FE]">
+    <main className="bg-gray-50">
       {/* Article Header */}
       <article className="py-8 md:py-12">
         <div className="bg-white container-wrapper max-w-4xl border border-gray-200 p-6 rounded-lg shadow-sm">
           {/* Breadcrumb */}
           <nav className="mb-4 text-sm text-gray-500">
             <Link to="/" className="hover:text-brand-600">
-              Home
+              প্রথম পাতা
             </Link>
             {category && (
               <>
@@ -109,19 +156,21 @@ export default function PostDetailPage() {
 
           {/* Meta */}
           <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600 mb-8 pb-8 border-b border-gray-200">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-semibold">
-                {author?.name?.[0]?.toUpperCase() || "A"}
-              </div>
-              <div>
-                <p className="font-medium text-gray-900">
-                  {author?.name || "Anonymous"}
-                </p>
-                <time dateTime={date} className="text-xs">
-                  {formattedDate}
-                </time>
-              </div>
+            <Avatar person={author} />
+            <div>
+              {author ? (
+                <Link to={`/author/${author._id}`} className="font-medium text-gray-900 hover:underline">{author.name}</Link>
+              ) : (
+                <p className="font-medium text-gray-900">অজানা লেখক</p>
+              )}
+              <p className="text-xs">
+                <time dateTime={date}>{day(date)}</time> · {number(readingMinutes(post.content))} মিনিটের পড়া
+              </p>
             </div>
+            {author && <FollowButton key={author._id} type="author" target={author._id} />}
+            {author && user?._id === author._id && (
+              <Link to={`/write/${post._id}`} className="ml-auto px-3 py-1 border border-gray-300 rounded hover:bg-gray-100">এডিট</Link>
+            )}
           </div>
 
           {/* Cover Image */}
@@ -134,11 +183,23 @@ export default function PostDetailPage() {
             />
           </div>
 
+          <Series post={post} />
+          {article.headings.length > 0 && (
+            <nav aria-label="সূচিপত্র" className="mb-8 p-4 border border-gray-200 rounded-lg text-sm">
+              <p className="font-semibold text-gray-900 mb-2">সূচিপত্র</p>
+              <ul className="space-y-1">
+                {article.headings.map(({ id, text, sub }) => (
+                  <li key={id} className={sub ? "pl-4" : ""}><a href={`#${id}`} className="text-blue-700 hover:underline">{text}</a></li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
           {/* Content */}
           <div className="prose max-w-none break-words">
             <div
               dangerouslySetInnerHTML={{
-                __html: postHtml(content),
+                __html: article.html,
               }}
             />
           </div>
@@ -160,10 +221,15 @@ export default function PostDetailPage() {
             </div>
           )}
 
+          <div className="mt-8 pt-8 border-t border-gray-200 flex flex-wrap items-center justify-between gap-4">
+            <Reactions postId={post._id} />
+            {user?._id !== author?._id && <ReportButton type="Post" target={post._id} />}
+          </div>
+
           {/* Share Section */}
-          <div className="mt-8 pt-8 border-t border-gray-200 flex items-center gap-4">
-            <span className="text-sm font-medium text-gray-700">Share:</span>
-            <div className="flex gap-2">
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <span className="text-sm font-medium text-gray-700">শেয়ার:</span>
+            <div className="flex flex-wrap gap-2">
               {SHARE_LINKS.map(([platform, link]) => (
                 <a
                   key={platform}
@@ -182,6 +248,8 @@ export default function PostDetailPage() {
           </div>
         </div>
       </article>
+
+      <Comments key={post._id} postId={post._id} />
 
       {/* Related Posts */}
       <RelatedPosts posts={relatedPosts} loading={relatedLoading} />

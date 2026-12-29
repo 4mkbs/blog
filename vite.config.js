@@ -15,6 +15,7 @@ export default defineConfig({
     proxy: {
       "/api": API,
       "/sitemap.xml": API,
+      "/rss.xml": API,
       "/post/": { target: API, rewrite: (path) => `/pages${path}` },
     },
   },

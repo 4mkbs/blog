@@ -1,18 +1,35 @@
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { usePosts } from "../hooks/usePosts";
+import { useAuth } from "../context/AuthContext";
 import PostFilters from "../components/PostFilters";
 import PostCard from "../components/PostCard";
 // FeaturedPostCard removed for uniform masonry
 import SkeletonCard from "../components/SkeletonCard";
 
+/** Everything, or what the signed-in person follows. */
+function FeedTabs({ feed }) {
+  return (
+    <nav aria-label="কোন লেখা" className="mb-4 px-2 flex gap-6 border-b border-gray-200">
+      {[["/", "সব লেখা", !feed], ["/?feed=1", "আপনার ফিড", feed]].map(([to, label, active]) => (
+        <Link key={to} to={to} aria-current={active ? "page" : undefined}
+          className={`pb-2 text-sm font-medium border-b-2 ${active ? "border-blue-600 text-blue-700" : "border-transparent text-gray-600 hover:text-gray-900"}`}>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export default function HomePage() {
+  const { user, loading: authLoading } = useAuth();
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
   const category = searchParams.get("category") || "";
   const tag = searchParams.get("tag") || "";
+  const feed = searchParams.has("feed") && Boolean(user);
   const { posts, total, hasMore, loading, loadingMore, loadMore, error } =
-    usePosts({ search: searchQuery, category, tag });
+    usePosts(feed ? { source: "feed" } : { search: searchQuery, category, tag });
 
   useEffect(() => {
     document.title = searchQuery
@@ -51,11 +68,12 @@ export default function HomePage() {
     );
   }
 
-  if (loading) {
+  if (loading || (authLoading && searchParams.has("feed"))) {
     return (
       <main className="min-h-screen bg-gray-50">
         <section className="w-full mx-auto px-1 sm:px-2 lg:px-3 py-6">
-          <PostFilters />
+          {user && <FeedTabs feed={feed} />}
+        {!feed && <PostFilters />}
           <div className="grid gap-3 sm:gap-4 md:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 12 }).map((_, i) => (
               <SkeletonCard key={i} />
@@ -71,9 +89,10 @@ export default function HomePage() {
   const isFiltered = Boolean(showSearchMessage || category || tag);
 
   return (
-    <main className="bg-[#F5F9FE]">
+    <main className="bg-gray-50">
       <section className="w-full mx-auto px-1 sm:px-2 lg:px-3 py-6">
-        <PostFilters />
+        {user && <FeedTabs feed={feed} />}
+        {!feed && <PostFilters />}
 
         {/* Search results header */}
         {showSearchMessage && (
@@ -103,7 +122,12 @@ export default function HomePage() {
           </div>
         )}
 
-        {!isFiltered && posts.length === 0 && (
+        {feed && posts.length === 0 && (
+          <p className="text-center py-12 text-gray-600">
+            এখানে আপনার অনুসরণ করা লেখক ও ট্যাগের লেখা আসবে। কোনো লেখকের নামে ক্লিক করে “অনুসরণ করুন” চাপুন।
+          </p>
+        )}
+        {!feed && !isFiltered && posts.length === 0 && (
           <p className="text-center py-12 text-gray-600 text-lg">
             No posts yet.
           </p>

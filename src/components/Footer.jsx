@@ -39,6 +39,9 @@ export default function Footer() {
               </li>
             ))}
             <li>
+              <a href="/rss.xml" className="hover:text-white transition">RSS</a>
+            </li>
+            <li>
               <a
                 href={GITHUB_URL}
                 target="_blank"

@@ -11,6 +11,7 @@ import {
   setSessionEndHandler,
   usersAPI,
 } from "../services/api";
+import { messageOf } from "../utils/messages";
 
 // Not a secret. It only saves visitors who never signed in a refresh request.
 const SIGNED_IN = "signedIn";
@@ -51,7 +52,7 @@ export function AuthProvider({ children }) {
       setUser(data);
       return data;
     } catch (err) {
-      const message = err.response?.data?.message || fallback;
+      const message = messageOf(err, fallback);
       setError(message);
       throw new Error(message, { cause: err });
     }
@@ -78,6 +79,9 @@ export function AuthProvider({ children }) {
     [signIn]
   );
 
+  /** After something else changed the account, such as a verified address. */
+  const reloadUser = useCallback(() => run(() => usersAPI.getProfile(), "Update failed"), [run]);
+
   const updateProfile = useCallback(
     (updates) => run(() => usersAPI.updateProfile(updates), "Update failed"),
     [run]
@@ -96,7 +100,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, error, login, register, logout, updateProfile }}
+      value={{ user, loading, error, login, register, logout, updateProfile, reloadUser, clear }}
     >
       {children}
     </AuthContext.Provider>

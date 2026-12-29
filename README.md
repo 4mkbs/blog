@@ -9,9 +9,12 @@ Frontend app for the blog platform, built with React + Vite. The API is in
 
 This client includes:
 
-- Authentication flow (login/register/profile)
-- Home feed and post detail pages
-- Category/tag/search filtering
+- Accounts: register, sign in, confirm the email address, reset the password, delete the account
+- A text editor with drafts that save themselves and picture upload
+- Post pages with a table of contents, series, reading time, likes, bookmarks and comments
+- Author pages, follows, a personal feed and notifications
+- Statistics for authors, and an admin panel for moderation, categories and members
+- Category/tag/search filtering, RSS and dark colours
 - Contact form, with an inbox for admins
 - Mobile and desktop interactive search suggestions
 - Smooth route scroll reset and floating scroll-to-top button
@@ -23,6 +26,7 @@ This client includes:
 - React Router
 - Vite
 - Tailwind CSS
+- TipTap (text editor)
 - Axios
 - DOMPurify
 

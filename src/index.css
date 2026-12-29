@@ -42,3 +42,71 @@ body {
 .ProseMirror-selectednode {
   @apply outline-2 outline-blue-400;
 }
+
+/* Headings and comments that a link jumps to stay clear of the fixed header */
+.prose :is(h2, h3),
+#comments {
+  scroll-margin-top: 5rem;
+}
+
+/*
+ * Dark colours. The gray scale is turned around, so the usual classes keep their
+ * meaning: gray-900 is the strongest text and gray-50 the page behind the cards.
+ */
+html.dark {
+  color-scheme: dark;
+  --color-gray-50: #11161f;
+  --color-gray-100: #242c39;
+  --color-gray-200: #2c3544;
+  --color-gray-300: #3c4757;
+  --color-gray-400: #6b7789;
+  --color-gray-500: #97a2b3;
+  --color-gray-600: #a9b4c3;
+  --color-gray-700: #c3ccd8;
+  --color-gray-800: #dbe1e9;
+  --color-gray-900: #eef1f5;
+  --color-red-50: #36191d;
+  --color-red-100: #4a2126;
+  --color-red-200: #6b2e35;
+  --color-green-50: #14301f;
+  --color-amber-50: #33280f;
+  --color-amber-100: #463713;
+  --color-amber-200: #5f4b1a;
+  --color-blue-50: #172740;
+  --color-blue-100: #1e3557;
+  --color-blue-200: #29476f;
+}
+html.dark body,
+html.dark .bg-white {
+  background-color: #191f2a;
+}
+html.dark :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, .text-indigo-600) {
+  color: #8ab8ff;
+}
+html.dark :is(.text-red-600, .text-red-700, .text-red-800) {
+  color: #ff9c9c;
+}
+html.dark :is(.text-amber-800, .text-amber-900) {
+  color: #f5cf7a;
+}
+html.dark :is(.text-green-600, .text-green-700) {
+  color: #86dba4;
+}
+html.dark .prose {
+  --tw-prose-body: var(--color-gray-800);
+  --tw-prose-headings: var(--color-gray-900);
+  --tw-prose-bold: var(--color-gray-900);
+  --tw-prose-links: #8ab8ff;
+  --tw-prose-code: var(--color-gray-900);
+  --tw-prose-quotes: var(--color-gray-800);
+  --tw-prose-quote-borders: var(--color-gray-300);
+  --tw-prose-bullets: var(--color-gray-500);
+  --tw-prose-counters: var(--color-gray-600);
+  --tw-prose-hr: var(--color-gray-300);
+}
+/* The footer is dark in both, so it keeps the normal scale */
+html.dark footer {
+  --color-gray-300: #d1d5dc;
+  --color-gray-400: #99a1af;
+  --color-gray-900: #0c1017;
+}

@@ -2,18 +2,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import ImageField from "../components/ImageField";
 import RichEditor from "../components/editor/RichEditor";
-import { useCategories } from "../hooks/usePosts";
+import { useCategoryNames } from "../hooks/usePosts";
 import { postsAPI } from "../services/api";
+import { messageOf } from "../utils/messages";
 import { editorHtml } from "../utils/sanitize";
 
 const AUTOSAVE_MS = 1500;
-const EMPTY = { title: "", content: "", excerpt: "", category: "", coverImage: "", tags: "" };
+const EMPTY = { title: "", content: "", excerpt: "", category: "", series: "", coverImage: "", tags: "" };
 
 const formOf = (post) => ({
   title: post.title ?? "",
   content: editorHtml(post.content),
   excerpt: post.excerpt ?? "",
   category: post.category ?? "",
+  series: post.series ?? "",
   coverImage: post.coverImage ?? "",
   tags: (post.tags ?? []).join(", "),
 });
@@ -25,8 +27,7 @@ const bodyOf = (form) => ({
 
 const isEmpty = (form) => Object.values(form).every((value) => !value.trim());
 
-const messageOf = (err) =>
-  err.response?.data?.message || "সংরক্ষণ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+const NOT_SAVED = "সংরক্ষণ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
 
 // Changes to a post that is already public wait here until the author publishes them
 const backupKey = (id) => `unpublished-edit:${id}`;
@@ -52,7 +53,7 @@ export default function EditorPage() {
     let current = true;
     postsAPI.getMine(id).then(
       ({ data }) => current && setState({ id, post: data, error: null }),
-      (err) => current && setState({ id, post: null, error: messageOf(err) })
+      (err) => current && setState({ id, post: null, error: messageOf(err, NOT_SAVED) })
     );
     return () => {
       current = false;
@@ -70,7 +71,7 @@ export default function EditorPage() {
 
 function EditorForm({ post }) {
   const navigate = useNavigate();
-  const categories = useCategories();
+  const categories = useCategoryNames();
   const [backup] = useState(() => post && post.status !== "draft" ? readBackup(post._id) : null);
   const [form, setForm] = useState(() => backup ?? (post ? formOf(post) : EMPTY));
   const [restored, setRestored] = useState(Boolean(backup));
@@ -124,7 +125,7 @@ function EditorForm({ post }) {
   useEffect(() => {
     if (status !== "draft" || saveState !== "changed" || publishing) return;
     if (!id.current && isEmpty(form)) return;
-    const timer = setTimeout(() => save("draft").catch((err) => setError(messageOf(err))), AUTOSAVE_MS);
+    const timer = setTimeout(() => save("draft").catch((err) => setError(messageOf(err, NOT_SAVED))), AUTOSAVE_MS);
     return () => clearTimeout(timer);
   }, [form, status, saveState, publishing, save]);
 
@@ -169,7 +170,7 @@ function EditorForm({ post }) {
       pendingRef.current = false;
       navigate(saved.status === "published" ? `/post/${saved.slug}` : "/dashboard");
     } catch (err) {
-      setError(messageOf(err));
+      setError(messageOf(err, NOT_SAVED));
       setPublishing(false);
     }
   };
@@ -183,7 +184,7 @@ function EditorForm({ post }) {
       setStatus(saved.status);
       setRestored(false);
     } catch (err) {
-      setError(messageOf(err));
+      setError(messageOf(err, NOT_SAVED));
     } finally {
       setPublishing(false);
     }
@@ -253,16 +254,25 @@ function EditorForm({ post }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="block space-y-1 text-sm font-medium text-gray-700">
             <span>ক্যাটেগরি</span>
-            <input list="categories" value={form.category} maxLength={50} onChange={(e) => change("category", e.target.value)} className={fieldClass} />
-            <datalist id="categories">
-              {categories.map(({ name }) => <option key={name} value={name} />)}
-            </datalist>
+            {categories.length ? (
+              <select value={form.category} onChange={(e) => change("category", e.target.value)} className={`${fieldClass} bg-white`}>
+                <option value="">বেছে নিন</option>
+                {/* A post keeps a category that is no longer on the list */}
+                {[...new Set([...categories, form.category].filter(Boolean))].map((name) => <option key={name}>{name}</option>)}
+              </select>
+            ) : (
+              <input value={form.category} maxLength={50} onChange={(e) => change("category", e.target.value)} className={fieldClass} />
+            )}
           </label>
           <label className="block space-y-1 text-sm font-medium text-gray-700">
             <span>ট্যাগ (কমা দিয়ে আলাদা করুন)</span>
             <input value={form.tags} onChange={(e) => change("tags", e.target.value)} className={fieldClass} />
           </label>
         </div>
+        <label className="block space-y-1 text-sm font-medium text-gray-700">
+          <span>সিরিজ (ঐচ্ছিক, একই নামের লেখাগুলো একসাথে দেখাবে)</span>
+          <input value={form.series} maxLength={100} onChange={(e) => change("series", e.target.value)} className={fieldClass} />
+        </label>
         <label className="block space-y-1 text-sm font-medium text-gray-700">
           <span>সারাংশ (খালি রাখলে লেখার শুরু থেকে নেওয়া হবে)</span>
           <textarea value={form.excerpt} maxLength={500} rows={3} onChange={(e) => change("excerpt", e.target.value)} className={fieldClass} />

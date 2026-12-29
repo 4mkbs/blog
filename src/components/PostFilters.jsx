@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router-dom";
+import FollowButton from "./FollowButton";
 import { useCategories } from "../hooks/usePosts";
 
 const chipClass = (active) =>
@@ -55,6 +56,7 @@ export default function PostFilters() {
           #{tag} ✕
         </button>
       )}
+      {tag && <FollowButton key={tag} type="tag" target={tag} />}
     </div>
   );
 }

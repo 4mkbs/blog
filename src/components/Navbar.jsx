@@ -2,6 +2,37 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { usePosts } from "../hooks/usePosts";
+import { isModerator } from "../utils/labels";
+import NotificationBell from "./NotificationBell";
+import ThemeToggle from "./ThemeToggle";
+
+const GUEST_LINKS = [
+  ["/login", "লগইন"],
+  ["/register", "রেজিস্টার"],
+];
+
+const SITE_LINKS = [
+  ["/about", "আমাদের সম্পর্কে"],
+  ["/contact", "যোগাযোগ"],
+  ["/privacy", "গোপনীয়তা"],
+  ["/help", "সাহায্য"],
+];
+
+const writerLinks = (user) => [
+  ["/write", "✍️ নতুন লেখা"],
+  ["/dashboard", "📝 আমার লেখা"],
+  ["/stats", "📊 পরিসংখ্যান"],
+  ["/bookmarks", "🔖 সংরক্ষিত"],
+  ["/profile", "👤 প্রোফাইল"],
+  ...(isModerator(user) ? [["/admin", "🛡️ পরিচালনা"]] : []),
+];
+
+const MenuLinks = ({ links, onClick }) =>
+  links.map(([to, label]) => (
+    <Link key={to} to={to} role="menuitem" className="px-3 py-2 rounded text-sm hover:bg-gray-100" onClick={onClick}>
+      {label}
+    </Link>
+  ));
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -204,7 +235,7 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Right side - language + menu */}
+        {/* Right side: notifications and menu */}
         <div ref={menuRef} className="relative flex items-center gap-3">
           {/* Mobile search icon (visible on small screens) */}
           <button
@@ -228,19 +259,7 @@ export default function Navbar() {
             </svg>
           </button>
 
-          {/* <div className="flex items-center gap-2 px-3 py-1 rounded text-sm bg-gray-100">
-            <span className="font-medium text-sm">Bangla</span>
-            <select
-              name="language"
-              id="language-select"
-              aria-label="Language selector"
-              defaultValue="bn"
-              className="bg-transparent text-sm outline-none"
-            >
-              <option value="bn">BN</option>
-              <option value="en">EN</option>
-            </select>
-          </div> */}
+          {user && <NotificationBell />}
 
           <button
             type="button"
@@ -279,135 +298,27 @@ export default function Navbar() {
             <nav className="flex flex-col p-2">
               {user ? (
                 <>
-                  <Link
-                    to="/write"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    ✍️ নতুন লেখা
-                  </Link>
-                  <Link
-                    to="/dashboard"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    📝 ড্যাশবোর্ড
-                  </Link>
-                  {user.isAdmin && (
-                    <Link
-                      to="/messages"
-                      role="menuitem"
-                      className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      📨 বার্তা
-                    </Link>
-                  )}
-                  <Link
-                    to="/profile"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    👤 প্রোফাইল
-                  </Link>
-                  <hr className="my-2" />
-                  <Link
-                    to="/about"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    আমাদের সম্পর্কে
-                  </Link>
-                  <Link
-                    to="/contact"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    যোগাযোগ
-                  </Link>
-                  <Link
-                    to="/privacy"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    গোপনীয়তা
-                  </Link>
-                  <Link
-                    to="/help"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    সাহায্য
-                  </Link>
-                  <hr className="my-2" />
+                  <MenuLinks links={writerLinks(user)} onClick={() => setMenuOpen(false)} />
+                  <hr className="my-2 border-gray-200" />
+                  <MenuLinks links={SITE_LINKS} onClick={() => setMenuOpen(false)} />
+                  <ThemeToggle />
+                  <hr className="my-2 border-gray-200" />
                   <button
                     onClick={() => {
                       logout();
                       setMenuOpen(false);
                     }}
-                    className="px-3 py-2 rounded text-sm hover:bg-red-50 text-red-600 font-medium"
+                    className="px-3 py-2 rounded text-sm text-left hover:bg-red-50 text-red-600 font-medium"
                   >
                     লগ আউট
                   </button>
                 </>
               ) : (
                 <>
-                  <Link
-                    to="/login"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100 font-medium text-blue-600"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    লগইন
-                  </Link>
-                  <Link
-                    to="/register"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100 font-medium text-green-600"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    রেজিস্টার
-                  </Link>
-                  <hr className="my-2" />
-                  <Link
-                    to="/about"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    আমাদের সম্পর্কে
-                  </Link>
-                  <Link
-                    to="/contact"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    যোগাযোগ
-                  </Link>
-                  <Link
-                    to="/privacy"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    গোপনীয়তা
-                  </Link>
-                  <Link
-                    to="/help"
-                    role="menuitem"
-                    className="px-3 py-2 rounded text-sm hover:bg-gray-100"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    সাহায্য
-                  </Link>
+                  <MenuLinks links={GUEST_LINKS} onClick={() => setMenuOpen(false)} />
+                  <hr className="my-2 border-gray-200" />
+                  <MenuLinks links={SITE_LINKS} onClick={() => setMenuOpen(false)} />
+                  <ThemeToggle />
                 </>
               )}
             </nav>

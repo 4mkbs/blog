@@ -3,7 +3,7 @@ export default function PrivacyPage() {
     {
       title: "Data Collection",
       content:
-        "If you register, we store your name, email address, a hash of your password, and the optional picture address and bio. If you use the Contact form, we store what you enter so that we can answer. There are no analytics. To stop abuse, your IP address is kept for up to about an hour after you sign in or send a message.",
+        "If you register, we store your name, email address, a hash of your password, and the optional picture address and bio. We also store what you write, your comments, likes, saved posts, the people and tags you follow, and reports you send. Moderators see who sent a report. If you use the Contact form, we store what you enter so that we can answer. For each post we count how often it is opened, without recording who opened it. To stop abuse, your IP address is kept for up to about an hour after you sign in or send a message.",
     },
     {
       title: "Cookies & Tracking",
@@ -13,12 +13,12 @@ export default function PrivacyPage() {
     {
       title: "User Content",
       content:
-        "Any posts or content you submit through the dashboard remains your intellectual property. By posting, you grant us a license to display your work on the platform.",
+        "Any posts or content you submit remains your intellectual property. By posting, you grant us a license to display your work on the platform.",
     },
     {
       title: "Third-Party Services",
       content:
-        "We do not share your data with advertisers, marketers, or third parties. Links to external sites are provided as-is and their privacy policies apply separately.",
+        "We do not share your data with advertisers or marketers. Pictures you upload are kept by Cloudinary, and an email service delivers our emails to your address. Links to external sites are provided as-is and their privacy policies apply separately.",
     },
     {
       title: "Security",
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
     {
       title: "Your Rights",
       content:
-        "You have the right to request a copy of your data, correct inaccuracies, or request deletion. Write to us on the Contact page to exercise these rights.",
+        "You can correct your details and delete your account in your profile. That deletes your posts, comments, likes and follows. Pictures you uploaded may remain; write to us on the Contact page to have them removed or to get a copy of your data.",
     },
     {
       title: "Changes to This Policy",

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePosts } from "../hooks/usePosts";
 import { postsAPI } from "../services/api";
+import { day } from "../utils/labels";
+import { messageOf } from "../utils/messages";
 
 const TABS = [
   ["all", "সব"],
@@ -13,8 +15,6 @@ const STATUS = {
   draft: ["ড্রাফট", "bg-gray-100 text-gray-700"],
   hidden: ["মডারেটর লুকিয়েছেন", "bg-amber-100 text-amber-800"],
 };
-
-const day = (date) => new Date(date).toLocaleDateString("bn-BD");
 
 export default function DashboardPage() {
   const [status, setStatus] = useState("all");
@@ -33,17 +33,20 @@ export default function DashboardPage() {
       await postsAPI.delete(post._id);
       await reload();
     } catch (err) {
-      setError(err.response?.data?.message || "মোছা যায়নি। আবার চেষ্টা করুন।");
+      setError(messageOf(err));
     }
   };
 
   return (
     <main className="min-h-screen bg-gray-50 py-8 px-4">
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold text-gray-900">
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="text-2xl font-semibold text-gray-900 mr-auto">
             আমার লেখা{total > 0 && ` (${total.toLocaleString("bn-BD")})`}
           </h1>
+          <Link to="/stats" className="px-4 py-2 border border-gray-300 rounded-lg bg-white hover:bg-gray-100">
+            পরিসংখ্যান
+          </Link>
           <Link to="/write" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
             নতুন লেখা
           </Link>
