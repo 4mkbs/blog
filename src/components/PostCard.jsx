@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { PLACEHOLDER_IMAGE, showPlaceholder } from "../utils/image";
 import { sanitizeText } from "../utils/sanitize";
 
 export default function PostCard({ post }) {
@@ -12,17 +13,15 @@ export default function PostCard({ post }) {
     year: "numeric",
   });
 
-  const placeholderImage =
-    "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800&auto=format&fit=crop";
-
   return (
     <article className="cursor-pointer bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-shadow duration-200 overflow-hidden h-full flex flex-col">
       <Link to={postUrl} className="block flex-1 flex flex-col">
         {/* Image / Top card */}
         <div className="relative w-full h-56 overflow-hidden bg-gray-100 rounded-t-2xl flex-shrink-0">
           <img
-            src={coverImage || placeholderImage}
+            src={coverImage || PLACEHOLDER_IMAGE}
             alt={title}
+            onError={showPlaceholder}
             className="w-full h-full object-cover transform transition-transform duration-300 hover:scale-105"
             loading="lazy"
           />
@@ -53,7 +52,7 @@ export default function PostCard({ post }) {
 
           <div className="flex items-center gap-3 pt-2 mt-auto">
             <img
-              src={author?.avatar || placeholderImage}
+              src={author?.avatar || PLACEHOLDER_IMAGE}
               alt={author?.name || "Author"}
               className="w-9 h-9 rounded-full object-cover flex-shrink-0"
               loading="lazy"

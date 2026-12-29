@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@config "../tailwind.config.js";
 
 html,
 body,
@@ -9,12 +10,14 @@ body {
   @apply bg-white text-gray-900 font-sans antialiased;
 }
 
-/* Custom reusable classes */
-.container-wrapper {
-  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
-}
-.badge {
-  @apply inline-block px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-700;
+/* In a layer, so that utility classes on the same element win */
+@layer components {
+  .container-wrapper {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  .badge {
+    @apply inline-block px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-700;
+  }
 }
 
 /* Scrollbar styling (webkit) */

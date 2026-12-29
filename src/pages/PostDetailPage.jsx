@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { sanitizeHtml, sanitizeText } from "../utils/sanitize";
 import { usePost, useRelatedPosts } from "../hooks/usePosts";
+import { PLACEHOLDER_IMAGE, showPlaceholder } from "../utils/image";
 import RelatedPosts from "../components/RelatedPosts";
 
 const SHARE_LINKS = [
@@ -69,14 +70,12 @@ export default function PostDetailPage() {
     day: "numeric",
     year: "numeric",
   });
-  const placeholderImage =
-    "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=1200&auto=format&fit=crop";
 
   return (
     <main className="bg-[#F5F9FE]">
       {/* Article Header */}
       <article className="py-8 md:py-12">
-        <div className="bg-white container-wrapper max-w-4xl border p-6 rounded-lg shadow-sm">
+        <div className="bg-white container-wrapper max-w-4xl border border-gray-200 p-6 rounded-lg shadow-sm">
           {/* Breadcrumb */}
           <nav className="mb-4 text-sm text-gray-500">
             <Link to="/" className="hover:text-brand-600">
@@ -125,21 +124,20 @@ export default function PostDetailPage() {
           </div>
 
           {/* Cover Image */}
-          {(coverImage || placeholderImage) && (
-            <div className="mb-8 rounded-xl overflow-hidden">
-              <img
-                src={coverImage || placeholderImage}
-                alt={title}
-                className="w-full h-auto"
-              />
-            </div>
-          )}
+          <div className="mb-8 rounded-xl overflow-hidden">
+            <img
+              src={coverImage || PLACEHOLDER_IMAGE}
+              alt={title}
+              onError={showPlaceholder}
+              className="w-full h-auto"
+            />
+          </div>
 
           {/* Content */}
-          <div className="prose-custom">
+          <div className="prose max-w-none break-words">
             <div
               dangerouslySetInnerHTML={{
-                __html: sanitizeHtml(content.replace(/\n/g, "<br/>")),
+                __html: sanitizeHtml((content || "").replace(/\n/g, "<br/>")),
               }}
             />
           </div>
