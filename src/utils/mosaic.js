@@ -1,12 +1,17 @@
-// [columns, rows, how often]. None is wider than it is high: that would cut its
-// picture down to a flat strip.
+/** Rows in the height of the smallest card. */
+export const SMALL = 3;
+
+// [columns, rows, how often]. The heights are close to each other, so that no picture
+// becomes a flat strip or a tall column.
 const SHAPES = [
-  [1, 1, 50],
-  [1, 2, 25],
-  [2, 2, 25],
+  [1, SMALL, 45],
+  [1, 4, 30],
+  [2, 5, 25],
+  [1, 5, 0], // only where the bottom edge cannot be straight without it
 ];
 const TOTAL = SHAPES.reduce((sum, [, , share]) => sum + share, 0);
-const MAX_TAIL = 8;
+const TALLEST = 5;
+const MAX_TAIL = 10;
 
 const hash = (text) => {
   let value = 2166136261;
@@ -20,47 +25,69 @@ const shapeOf = (id) => {
   return SHAPES.find(([, , share]) => (left -= share) < 0);
 };
 
-/** Puts a tile in the first empty cell, narrower if there is no room. Never leaves a hole. */
-const place = (rows, columns, [wide, high]) => {
-  const next = rows.map((row) => [...row]);
-  let row = next.findIndex((cells) => cells.includes(false));
-  if (row < 0) row = next.push(Array(columns).fill(false)) - 1;
-  const column = next[row].indexOf(false);
-  let w = 1;
-  while (w < wide && next[row][column + w] === false) w += 1;
-  while (next.length < row + high) next.push(Array(columns).fill(false));
-  for (let r = row; r < row + high; r += 1) next[r].fill(true, column, column + w);
-  return { rows: next, tile: { row, column, w, h: high } };
+// `ends` is the row where every column ends so far. The next tile goes to the highest
+// free place, and a wide one only where both columns end together: so there are no holes.
+const nextColumn = (ends) => ends.indexOf(Math.min(...ends));
+const fits = (ends, column, w) => w === 1 || ends[column + 1] === ends[column];
+const add = (ends, column, w, h) => ends.map((end, i) => (i >= column && i < column + w ? end + h : end));
+
+/** `count` tiles that bring every column to `bottom`, or null. */
+const finish = (ends, bottom, count, shapes) => {
+  const space = ends.reduce((sum, end) => sum + bottom - end, 0);
+  if (!count) return space ? null : [];
+  if (space < count * SMALL || space > count * 2 * TALLEST) return null;
+  const column = nextColumn(ends);
+  for (const [w, h] of shapes) {
+    const left = bottom - ends[column] - h;
+    if (!fits(ends, column, w) || left < 0 || (left > 0 && left < SMALL)) continue;
+    const rest = finish(add(ends, column, w, h), bottom, count - 1, shapes);
+    if (rest) return [{ row: ends[column], column, w, h }, ...rest];
+  }
+  return null;
 };
 
-const isFull = (rows) => rows.every((row) => !row.includes(false));
+const fill = (ids, columns) => {
+  const steps = [Array(columns).fill(0)];
+  const tiles = [];
+  let wideWaiting = 0;
+  for (const id of ids) {
+    const ends = steps.at(-1);
+    const column = nextColumn(ends);
+    let [w, h] = shapeOf(id);
+    if (w > 1) wideWaiting += 1;
+    // A wide tile without room waits for the next place that has it
+    if (wideWaiting && fits(ends, column, 2)) {
+      [w, h] = [2, TALLEST];
+      wideWaiting -= 1;
+    } else if (w > 1) {
+      [w, h] = [1, 4];
+    }
+    tiles.push({ row: ends[column], column, w, h });
+    steps.push(add(ends, column, w, h));
+  }
 
-/** Shapes for the last tiles that make the bottom edge straight, or null. */
-const finish = (rows, columns, count, shapes) => {
-  if (!count) return isFull(rows) ? [] : null;
-  for (const shape of shapes) {
-    const { rows: next, tile } = place(rows, columns, shape);
-    const rest = finish(next, columns, count - 1, shapes);
-    if (rest) return [tile, ...rest];
+  // Only as many of the last tiles as needed get another shape
+  for (const shapes of [SHAPES.slice(0, -1), SHAPES]) {
+    for (let count = 0; count <= Math.min(ids.length, MAX_TAIL); count += 1) {
+      const start = ids.length - count;
+      const lowest = Math.max(...steps[start]);
+      for (let bottom = lowest; bottom <= lowest + 2 * TALLEST; bottom += 1) {
+        const tail = finish(steps[start], bottom, count, shapes);
+        if (tail) return [...tiles.slice(0, start), ...tail];
+      }
+    }
   }
   return null;
 };
 
 /**
  * Tiles of different sizes that fill a grid completely: { row, column, w, h } for
- * every id, in order. Only as many of the last tiles as needed get another shape.
- * Needs at least as many ids as columns.
+ * every id, in order. A few ids may get fewer columns, because they cannot fill more.
  */
-export const mosaic = (ids, columns) => {
-  const steps = [{ rows: [], tile: null }];
-  for (const id of ids) steps.push(place(steps.at(-1).rows, columns, shapeOf(id)));
-  const tiles = steps.slice(1).map((step) => step.tile);
-  if (isFull(steps.at(-1).rows)) return tiles;
-
-  for (let count = 1; count <= Math.min(ids.length, MAX_TAIL); count += 1) {
-    const start = ids.length - count;
-    const tail = finish(steps[start].rows, columns, count, SHAPES);
-    if (tail) return [...tiles.slice(0, start), ...tail];
+export const mosaic = (ids, mostColumns) => {
+  for (let columns = Math.min(mostColumns, ids.length); columns > 0; columns -= 1) {
+    const tiles = fill(ids, columns);
+    if (tiles) return { columns, tiles };
   }
-  return tiles;
+  return { columns: 1, tiles: [] };
 };

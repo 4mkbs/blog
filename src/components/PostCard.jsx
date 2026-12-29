@@ -36,7 +36,7 @@ export default function PostCard({ post, style, wide, tall }) {
             {title}
           </h3>
           {tall && excerpt && (
-            <p className={`text-sm text-gray-600 ${wide ? "line-clamp-2" : "line-clamp-3 sm:line-clamp-4"}`}>{excerpt}</p>
+            <p className={`text-sm text-gray-600 ${wide ? "line-clamp-2" : "line-clamp-2 sm:line-clamp-3"}`}>{excerpt}</p>
           )}
           <p className="truncate text-xs text-gray-600">
             {author?.name || t("অজানা লেখক", "Unknown author")}
