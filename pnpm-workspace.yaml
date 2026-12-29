@@ -1,3 +1,6 @@
 allowBuilds:
   '@swc/core': true
   esbuild: true
+overrides:
+  # @tailwindcss/typography asks for an older one with a known problem
+  postcss-selector-parser: ^6.1.6

@@ -21,6 +21,7 @@ const BANGLA = {
   "This site cannot send email yet. Please use the contact page":
     "সাইটটি এখনো ইমেইল পাঠাতে পারে না। যোগাযোগ পাতা থেকে জানান।",
   "Make another person an admin first": "আগে অন্য কাউকে অ্যাডমিন করুন।",
+  "You follow too many authors and tags": "আপনি অনেক বেশি লেখক ও ট্যাগ অনুসরণ করছেন।",
   "This category already exists": "এই ক্যাটেগরি আগে থেকেই আছে।",
   "Picture upload is not set up on this site": "এই সাইটে ছবি আপলোড এখনো চালু হয়নি। ছবির লিংক দিন।",
   "Tag cannot exceed 30 characters": "প্রতিটি ট্যাগ সর্বোচ্চ ৩০ অক্ষরের হতে পারে।",
