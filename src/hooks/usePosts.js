@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { postsAPI } from "../services/api";
 import { messageOf } from "../utils/messages";
+import { t } from "../utils/i18n";
 
 /**
  * Loads posts page by page. The API does the searching and filtering, so results
@@ -42,7 +43,7 @@ export function usePosts({ search = "", category = "", tag = "", author = "", mi
           key,
           posts: [],
           pagination: null,
-          error: messageOf(err, "Failed to fetch posts from server"),
+          error: messageOf(err, t("লেখা আনা যায়নি। আবার চেষ্টা করুন।", "Failed to fetch posts from server")),
         })
     );
     return () => {
@@ -65,7 +66,7 @@ export function usePosts({ search = "", category = "", tag = "", author = "", mi
         };
       });
     } catch (err) {
-      setState((prev) => ({ ...prev, error: messageOf(err, "Failed to load more posts") }));
+      setState((prev) => ({ ...prev, error: messageOf(err, t("আরও লেখা আনা যায়নি। আবার চেষ্টা করুন।", "Failed to load more posts")) }));
     } finally {
       setLoadingMore(false);
     }
@@ -77,7 +78,7 @@ export function usePosts({ search = "", category = "", tag = "", author = "", mi
       const { posts, pagination } = await fetchPage(1);
       setState((prev) => (prev.key === key ? { key, posts, pagination, error: null } : prev));
     } catch (err) {
-      setState((prev) => ({ ...prev, error: messageOf(err, "Failed to fetch posts from server") }));
+      setState((prev) => ({ ...prev, error: messageOf(err, t("লেখা আনা যায়নি। আবার চেষ্টা করুন।", "Failed to fetch posts from server")) }));
     }
   };
 
@@ -139,7 +140,7 @@ export function usePost(slugOrId) {
       (post) => current && setState({ key: slugOrId, post, error: null }),
       (err) =>
         current &&
-        setState({ key: slugOrId, post: null, error: messageOf(err, "Failed to fetch post") })
+        setState({ key: slugOrId, post: null, error: messageOf(err, t("লেখাটি আনা যায়নি। আবার চেষ্টা করুন।", "Failed to fetch post")) })
     );
     return () => {
       current = false;

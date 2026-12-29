@@ -1,40 +1,43 @@
+import { t, useTitle } from "../utils/i18n";
+
 export default function HelpPage() {
+  useTitle(t("সাহায্য", "Help"));
   const faqItems = [
     {
-      q: "How do I search for posts?",
-      a: "Type in the search bar at the top and press Enter. Search looks at the title, text, category and tags. You can also pick a category on the home page, or a tag on any post.",
+      q: t("লেখা খুঁজব কীভাবে?", "How do I search for posts?"),
+      a: t("ওপরের সার্চ বক্সে লিখে এন্টার চাপুন। শিরোনাম, লেখা, ক্যাটেগরি ও ট্যাগে খোঁজা হয়। প্রথম পাতা থেকে ক্যাটেগরি বা যেকোনো লেখার ট্যাগও বেছে নিতে পারেন।", "Type in the search bar at the top and press Enter. Search looks at the title, text, category and tags. You can also pick a category on the home page, or a tag on any post."),
     },
     {
-      q: "How do I write a post?",
-      a: "Register or sign in and choose ✍️ নতুন লেখা from the menu. Drafts save themselves and only you can see them. When you publish, the post is public right away. Only you can edit or delete it, but moderators can hide posts that break the rules.",
+      q: t("লেখা প্রকাশ করব কীভাবে?", "How do I write a post?"),
+      a: t("রেজিস্টার বা লগইন করে মেনু থেকে “✍️ নতুন লেখা” বেছে নিন। ড্রাফট নিজে নিজে সংরক্ষণ হয় এবং শুধু আপনি দেখতে পান। প্রকাশ করলে সঙ্গে সঙ্গে সবাই দেখতে পায়। শুধু আপনিই লেখাটি এডিট বা মুছতে পারবেন, তবে নিয়ম ভাঙলে মডারেটর লুকিয়ে দিতে পারেন।", "Register or sign in and choose ✍️ New post from the menu. Drafts save themselves and only you can see them. When you publish, the post is public right away. Only you can edit or delete it, but moderators can hide posts that break the rules."),
     },
     {
-      q: "Can I use formatting in a post?",
-      a: "Yes. The buttons above the text add headings, bold, lists, quotes, code, links and pictures. You can also paste or drop pictures into the text.",
+      q: t("লেখা সাজানো যায়?", "Can I use formatting in a post?"),
+      a: t("যায়। লেখার ওপরের বোতাম দিয়ে শিরোনাম, বোল্ড, তালিকা, উদ্ধৃতি, কোড, লিংক ও ছবি যোগ করা যায়। ছবি পেস্ট করলে বা টেনে এনে ছাড়লেও যোগ হয়।", "Yes. The buttons above the text add headings, bold, lists, quotes, code, links and pictures. You can also paste or drop pictures into the text."),
     },
     {
-      q: "I forgot my password. What now?",
-      a: "Open the sign-in page and choose পাসওয়ার্ড ভুলে গেছেন?. We email you a link that works for one hour.",
+      q: t("পাসওয়ার্ড ভুলে গেলে?", "I forgot my password. What now?"),
+      a: t("লগইন পাতায় “পাসওয়ার্ড ভুলে গেছেন?” চাপুন। ইমেইলে একটি লিংক যাবে, যা এক ঘণ্টা কাজ করে।", "Open the sign-in page and choose “Forgot your password?”. We email you a link that works for one hour."),
     },
     {
-      q: "How do I delete my account?",
-      a: "At the bottom of your profile. Your posts and comments are deleted too, and cannot be brought back.",
+      q: t("অ্যাকাউন্ট মুছব কীভাবে?", "How do I delete my account?"),
+      a: t("প্রোফাইল পাতার একদম নিচে। আপনার লেখা ও মন্তব্যও মুছে যাবে, আর ফেরত আনা যাবে না।", "At the bottom of your profile. Your posts and comments are deleted too, and cannot be brought back."),
     },
     {
-      q: "How do I contact you?",
-      a: "Open the Contact page from the menu and send a message.",
+      q: t("যোগাযোগ করব কীভাবে?", "How do I contact you?"),
+      a: t("মেনু থেকে যোগাযোগ পাতা খুলে বার্তা পাঠান।", "Open the Contact page from the menu and send a message."),
     },
   ];
 
   return (
     <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-12">
       <header className="space-y-3 text-center">
-        <p className="text-sm font-semibold text-indigo-600">Help & FAQ</p>
+        <p className="text-sm font-semibold text-indigo-600">{t("সাহায্য", "Help & FAQ")}</p>
         <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 leading-tight">
-          Answers to common questions
+          {t("সাধারণ প্রশ্নের উত্তর", "Answers to common questions")}
         </h1>
         <p className="text-gray-700 leading-relaxed max-w-2xl mx-auto">
-          Can't find what you're looking for? Send a message on the Contact page.
+          {t("যা খুঁজছেন তা পাননি? যোগাযোগ পাতা থেকে বার্তা পাঠান।", "Can't find what you're looking for? Send a message on the Contact page.")}
         </p>
       </header>
 
@@ -86,17 +89,16 @@ export default function HelpPage() {
           </svg>
           <div className="space-y-2">
             <h3 className="text-lg font-semibold text-gray-900">
-              Still need help?
+              {t("আরও সাহায্য দরকার?", "Still need help?")}
             </h3>
             <p className="text-gray-700 leading-relaxed">
-              If you didn't find your answer above, feel free to drop us a
-              message. We're here to help.
+              {t("ওপরে উত্তর না পেলে আমাদের বার্তা পাঠান।", "If you didn't find your answer above, feel free to drop us a message. We're here to help.")}
             </p>
             <a
               href="/contact"
               className="inline-block mt-2 rounded-lg bg-indigo-500 text-white font-semibold px-4 py-2 hover:bg-indigo-400 transition"
             >
-              Contact us
+              {t("যোগাযোগ করুন", "Contact us")}
             </a>
           </div>
         </div>
@@ -106,18 +108,18 @@ export default function HelpPage() {
         {[
           {
             icon: "🔍",
-            label: "Search",
-            desc: "Find posts by keyword, tag, or topic instantly.",
+            label: t("খোঁজা", "Search"),
+            desc: t("শব্দ, ট্যাগ বা বিষয় দিয়ে লেখা খুঁজুন।", "Find posts by keyword, tag, or topic instantly."),
           },
           {
             icon: "📱",
-            label: "Mobile-friendly",
-            desc: "Read comfortably on any device or screen size.",
+            label: t("মোবাইলে সহজ", "Mobile-friendly"),
+            desc: t("যেকোনো ডিভাইসে আরামে পড়ুন।", "Read comfortably on any device or screen size."),
           },
           {
             icon: "⌨️",
-            label: "Keyboard nav",
-            desc: "Navigate quickly without reaching for the mouse.",
+            label: t("কিবোর্ডে চলাচল", "Keyboard nav"),
+            desc: t("মাউস ছাড়াই দ্রুত চলাচল করুন।", "Navigate quickly without reaching for the mouse."),
           },
         ].map((item) => (
           <div

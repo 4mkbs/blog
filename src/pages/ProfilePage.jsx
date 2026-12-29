@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import AccountSettings from "../components/AccountSettings";
 import ImageField from "../components/ImageField";
 import { useAuth } from "../context/AuthContext";
+import { t, useTitle } from "../utils/i18n";
 
 export default function ProfilePage() {
   const { user, updateProfile, logout } = useAuth();
@@ -14,23 +15,21 @@ export default function ProfilePage() {
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    document.title = "My Profile";
-  }, []);
+  useTitle(t("আমার প্রোফাইল", "My profile"));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
     setMessage(null);
-    if (!form.name) return setError("Name is required");
+    if (!form.name) return setError(t("নাম দিন।", "Name is required"));
 
     try {
       setLoading(true);
       await updateProfile(form);
-      setMessage("Profile updated successfully!");
+      setMessage(t("প্রোফাইল আপডেট হয়েছে।", "Profile updated successfully!"));
       setTimeout(() => setMessage(null), 3000);
     } catch (err) {
-      setError(err.message || "Failed to update profile");
+      setError(err.message || t("আপডেট হয়নি। আবার চেষ্টা করুন।", "Failed to update profile"));
     } finally {
       setLoading(false);
     }
@@ -44,13 +43,13 @@ export default function ProfilePage() {
         <div className="bg-white rounded-lg shadow-md p-8">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-2xl font-semibold text-gray-900">
-              আমার প্রোফাইল
+              {t("আমার প্রোফাইল", "My profile")}
             </h1>
             <button
               onClick={logout}
               className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
             >
-              লগ আউট
+              {t("লগ আউট", "Sign out")}
             </button>
           </div>
 
@@ -70,7 +69,7 @@ export default function ProfilePage() {
             {/* Email (read-only) */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                ইমেইল
+                {t("ইমেইল", "Email")}
               </label>
               <input
                 type="email"
@@ -79,28 +78,28 @@ export default function ProfilePage() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
               />
               <p className="text-xs text-gray-500 mt-1">
-                আপনার ইমেইল পরিবর্তন করা যাবে না
+                {t("আপনার ইমেইল পরিবর্তন করা যাবে না", "Your email address cannot be changed")}
               </p>
             </div>
 
             {/* Name */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                নাম
+                {t("নাম", "Name")}
               </label>
               <input
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
-                placeholder="আপনার নাম"
+                placeholder={t("আপনার নাম", "Your name")}
               />
             </div>
 
             {/* Avatar */}
             <ImageField
               round
-              label="প্রোফাইল ছবি"
+              label={t("প্রোফাইল ছবি", "Profile picture")}
               value={form.avatar}
               onChange={(avatar) => setForm({ ...form, avatar })}
             />
@@ -108,13 +107,13 @@ export default function ProfilePage() {
             {/* Bio */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                বায়োগ্রাফি
+                {t("বায়োগ্রাফি", "About you")}
               </label>
               <textarea
                 value={form.bio}
                 onChange={(e) => setForm({ ...form, bio: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
-                placeholder="আপনার সংক্ষিপ্ত পরিচয়"
+                placeholder={t("আপনার সংক্ষিপ্ত পরিচয়", "A short introduction")}
                 rows={4}
               />
             </div>
@@ -124,7 +123,7 @@ export default function ProfilePage() {
               disabled={loading}
               className="w-full py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-60"
             >
-              {loading ? "আপডেট হচ্ছে..." : "প্রোফাইল আপডেট করুন"}
+              {loading ? t("আপডেট হচ্ছে...", "Updating...") : t("প্রোফাইল আপডেট করুন", "Update profile")}
             </button>
           </form>
         </div>

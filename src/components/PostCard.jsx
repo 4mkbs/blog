@@ -1,62 +1,45 @@
 import { Link } from "react-router-dom";
-import Avatar from "./Avatar";
 import { readingMinutes } from "../utils/article";
-import { day, number } from "../utils/labels";
+import { t } from "../utils/i18n";
 import { PLACEHOLDER_IMAGE, showPlaceholder } from "../utils/image";
+import { categoryName, day, number } from "../utils/labels";
 
-export default function PostCard({ post }) {
-  const { _id, slug, title, excerpt, coverImage, category, author } =
-    post;
-  const postUrl = slug ? `/post/${slug}` : `/post/${_id}`;
-
+/** The picture fills the card. `wide` and `tall` cards have room for more text. */
+export default function PostCard({ post, style, wide, tall }) {
+  const { _id, slug, title, excerpt, coverImage, category, author } = post;
   const date = post.publishedAt ?? post.createdAt;
+  const minutes = readingMinutes(post.content);
+
   return (
-    <article className="cursor-pointer bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-shadow duration-200 overflow-hidden h-full flex flex-col">
-      <Link to={postUrl} className="block flex-1 flex flex-col">
-        {/* Image / Top card */}
-        <div className="relative w-full h-56 overflow-hidden bg-gray-100 rounded-t-2xl flex-shrink-0">
-          <img
-            src={coverImage || PLACEHOLDER_IMAGE}
-            alt={title}
-            onError={showPlaceholder}
-            className="w-full h-full object-cover transform transition-transform duration-300 hover:scale-105"
-            loading="lazy"
-          />
-
-          {/* category chip bottom-left */}
-          <div className="absolute bottom-3 left-3 bg-black/60 text-xs text-white px-3 py-1 rounded-full">
-            {category || "লেখা"}
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="p-4 flex flex-col justify-between gap-3 flex-1">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <time className="text-xs text-gray-600" dateTime={date}>
-                {day(date)}
-              </time>
-              <span className="text-xs text-gray-600">{number(readingMinutes(post.content))} মিনিট</span>
-            </div>
-
-            <h3 className="text-base md:text-lg font-semibold text-gray-900 mb-2 leading-snug line-clamp-2">
-              {title}
-            </h3>
-
-            <p className="text-sm text-gray-600 mb-2 line-clamp-3">
-              {excerpt}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 pt-2 mt-auto">
-            <Avatar person={author} className="w-9 h-9" />
-            <div className="text-sm">
-              <div className="font-medium text-gray-800">
-                {author?.name || "অজানা লেখক"}
-              </div>
-              <div className="text-xs text-gray-600">আরও পড়ুন →</div>
-            </div>
-          </div>
+    <article style={style} className="group relative overflow-hidden rounded-lg bg-neutral-800">
+      <img
+        src={coverImage || PLACEHOLDER_IMAGE}
+        alt=""
+        onError={showPlaceholder}
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+      <Link
+        to={`/post/${slug || _id}`}
+        className="absolute inset-0 flex flex-col justify-between rounded-lg text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-blue-400"
+      >
+        <span className="m-3 mb-0 self-start max-w-[calc(100%-1.5rem)] truncate rounded-full bg-black/60 px-2.5 py-1 text-xs">
+          {category ? categoryName(category) : t("লেখা", "Post")}
+        </span>
+        {/* The shade keeps white text readable on every picture */}
+        <div className="space-y-1.5 px-3 pb-3 pt-10 sm:px-4 bg-linear-to-t from-black/90 via-black/70 via-65% to-transparent">
+          <h3 className={`font-semibold leading-snug break-words line-clamp-3 ${wide && tall ? "text-lg sm:text-2xl" : "text-sm sm:text-lg"}`}>
+            {title}
+          </h3>
+          {tall && excerpt && (
+            <p className={`text-sm text-white/85 ${wide ? "line-clamp-3" : "hidden sm:line-clamp-4"}`}>{excerpt}</p>
+          )}
+          <p className="truncate text-xs text-white/85">
+            {author?.name || t("অজানা লেখক", "Unknown author")}
+            {" · "}
+            <time dateTime={date}>{day(date)}</time>
+            {` · ${number(minutes)} ${t("মিনিট", "min")}`}
+          </p>
         </div>
       </Link>
     </article>

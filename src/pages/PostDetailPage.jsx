@@ -8,10 +8,11 @@ import ReportButton from "../components/ReportButton";
 import { useAuth } from "../context/AuthContext";
 import { postsAPI } from "../services/api";
 import { articleOf, readingMinutes } from "../utils/article";
-import { day, number } from "../utils/labels";
+import { categoryName, day, number } from "../utils/labels";
 import { usePost, useRelatedPosts } from "../hooks/usePosts";
 import { PLACEHOLDER_IMAGE, showPlaceholder } from "../utils/image";
 import RelatedPosts from "../components/RelatedPosts";
+import { t, useTitle } from "../utils/i18n";
 
 const SHARE_LINKS = [
   ["Twitter", "https://twitter.com/intent/tweet?url="],
@@ -40,8 +41,8 @@ function Series({ post }) {
 
   if (parts.length < 2) return null;
   return (
-    <nav aria-label="সিরিজ" className="mb-8 p-4 border border-gray-200 rounded-lg bg-gray-50 text-sm">
-      <p className="font-semibold text-gray-900 mb-2">সিরিজ: {post.series}</p>
+    <nav aria-label={t("সিরিজ", "Series")} className="mb-8 p-4 border border-gray-200 rounded-lg bg-gray-50 text-sm">
+      <p className="font-semibold text-gray-900 mb-2">{t("সিরিজ", "Series")}: {post.series}</p>
       <ol className="list-decimal pl-5 space-y-1">
         {parts.map(({ _id, slug, title }) => (
           <li key={_id}>
@@ -61,10 +62,8 @@ export default function PostDetailPage() {
     post?._id
   );
 
+  useTitle(post?.title);
   useEffect(() => {
-    if (post?.title) {
-      document.title = `${post.title} - mkbs.media`;
-    }
     // A link to a section or the comments goes there once the article is in place
     const target = document.getElementById(window.location.hash.slice(1));
     if (target) target.scrollIntoView();
@@ -100,7 +99,7 @@ export default function PostDetailPage() {
       <div className="container-wrapper py-12">
         <div className="max-w-2xl mx-auto bg-red-50 border border-red-200 rounded-lg p-8 text-center">
           <h2 className="text-2xl font-bold text-red-700 mb-2">
-            লেখাটি পাওয়া যায়নি
+            {t("লেখাটি পাওয়া যায়নি", "This post could not be found")}
           </h2>
           <p className="text-red-600 mb-4">
             {error}
@@ -109,7 +108,7 @@ export default function PostDetailPage() {
             to="/"
             className="inline-block px-6 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-500 transition"
           >
-            প্রথম পাতায় যান
+            {t("প্রথম পাতায় যান", "Go to the home page")}
           </Link>
         </div>
       </div>
@@ -127,7 +126,7 @@ export default function PostDetailPage() {
           {/* Breadcrumb */}
           <nav className="mb-4 text-sm text-gray-500">
             <Link to="/" className="hover:text-brand-600">
-              প্রথম পাতা
+              {t("প্রথম পাতা", "Home")}
             </Link>
             {category && (
               <>
@@ -136,7 +135,7 @@ export default function PostDetailPage() {
                   to={`/?category=${encodeURIComponent(category)}`}
                   className="text-gray-700 hover:text-brand-600"
                 >
-                  {category}
+                  {categoryName(category)}
                 </Link>
               </>
             )}
@@ -145,7 +144,7 @@ export default function PostDetailPage() {
           {/* Category Badge */}
           {category && (
             <div className="mb-4">
-              <span className="badge text-sm">{category}</span>
+              <span className="badge text-sm">{categoryName(category)}</span>
             </div>
           )}
 
@@ -161,15 +160,15 @@ export default function PostDetailPage() {
               {author ? (
                 <Link to={`/author/${author._id}`} className="font-medium text-gray-900 hover:underline">{author.name}</Link>
               ) : (
-                <p className="font-medium text-gray-900">অজানা লেখক</p>
+                <p className="font-medium text-gray-900">{t("অজানা লেখক", "Unknown author")}</p>
               )}
               <p className="text-xs">
-                <time dateTime={date}>{day(date)}</time> · {number(readingMinutes(post.content))} মিনিটের পড়া
+                <time dateTime={date}>{day(date)}</time> · {number(readingMinutes(post.content))} {t("মিনিটের পড়া", "min read")}
               </p>
             </div>
             {author && <FollowButton key={author._id} type="author" target={author._id} />}
             {author && user?._id === author._id && (
-              <Link to={`/write/${post._id}`} className="ml-auto px-3 py-1 border border-gray-300 rounded hover:bg-gray-100">এডিট</Link>
+              <Link to={`/write/${post._id}`} className="ml-auto px-3 py-1 border border-gray-300 rounded hover:bg-gray-100">{t("এডিট", "Edit")}</Link>
             )}
           </div>
 
@@ -185,8 +184,8 @@ export default function PostDetailPage() {
 
           <Series post={post} />
           {article.headings.length > 0 && (
-            <nav aria-label="সূচিপত্র" className="mb-8 p-4 border border-gray-200 rounded-lg text-sm">
-              <p className="font-semibold text-gray-900 mb-2">সূচিপত্র</p>
+            <nav aria-label={t("সূচিপত্র", "Contents")} className="mb-8 p-4 border border-gray-200 rounded-lg text-sm">
+              <p className="font-semibold text-gray-900 mb-2">{t("সূচিপত্র", "Contents")}</p>
               <ul className="space-y-1">
                 {article.headings.map(({ id, text, sub }) => (
                   <li key={id} className={sub ? "pl-4" : ""}><a href={`#${id}`} className="text-blue-700 hover:underline">{text}</a></li>
@@ -228,7 +227,7 @@ export default function PostDetailPage() {
 
           {/* Share Section */}
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <span className="text-sm font-medium text-gray-700">শেয়ার:</span>
+            <span className="text-sm font-medium text-gray-700">{t("শেয়ার:", "Share:")}</span>
             <div className="flex flex-wrap gap-2">
               {SHARE_LINKS.map(([platform, link]) => (
                 <a
@@ -239,7 +238,7 @@ export default function PostDetailPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition"
-                  aria-label={`Share on ${platform}`}
+                  aria-label={t(`${platform} এ শেয়ার`, `Share on ${platform}`)}
                 >
                   {platform}
                 </a>

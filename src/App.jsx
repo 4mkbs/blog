@@ -23,13 +23,14 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import VerifyBanner from "./components/VerifyBanner";
 import NotFoundPage from "./pages/NotFoundPage";
+import { t, useLanguage } from "./utils/i18n";
 
 // The text editor is large, and most visitors never open these
 const EditorPage = lazy(() => import("./pages/EditorPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const StatsPage = lazy(() => import("./pages/StatsPage"));
 
-const PRIVATE = [
+const privatePages = () => [
   ["/dashboard", <DashboardPage />],
   ["/write/:id?", <EditorPage />],
   ["/stats", <StatsPage />],
@@ -41,6 +42,7 @@ const PRIVATE = [
 ];
 
 function App() {
+  useLanguage();
   return (
     <div className="flex flex-col min-h-screen">
       <ScrollToTop />
@@ -56,13 +58,13 @@ function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/author/:id" element={<AuthorPage />} />
-          {PRIVATE.map(([path, page]) => (
+          {privatePages().map(([path, page]) => (
             <Route
               key={path}
               path={path}
               element={
                 <PrivateRoute>
-                  <Suspense fallback={<p className="p-12 text-center text-gray-600">লোড হচ্ছে...</p>}>
+                  <Suspense fallback={<p className="p-12 text-center text-gray-600">{t("লোড হচ্ছে...", "Loading...")}</p>}>
                     {page}
                   </Suspense>
                 </PrivateRoute>

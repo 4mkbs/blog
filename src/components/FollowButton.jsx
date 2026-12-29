@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { followsAPI } from "../services/api";
 import { messageOf } from "../utils/messages";
+import { t } from "../utils/i18n";
 
 /** Follows an author (target is the id) or a tag (target is the name). */
 export default function FollowButton({ type, target, onChange }) {
@@ -50,7 +51,7 @@ export default function FollowButton({ type, target, onChange }) {
           : "bg-blue-600 border-blue-600 text-white hover:bg-blue-700"
       }`}
     >
-      {following ? "অনুসরণ করছেন" : type === "tag" ? "ট্যাগ অনুসরণ করুন" : "অনুসরণ করুন"}
+      {following ? t("অনুসরণ করছেন", "Following") : type === "tag" ? t("ট্যাগ অনুসরণ করুন", "Follow tag") : t("অনুসরণ করুন", "Follow")}
     </button>
   );
 }

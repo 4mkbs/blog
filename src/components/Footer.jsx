@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import { GITHUB_URL } from "../utils/links";
+import { t } from "../utils/i18n";
 
-const navigationLinks = [
-  { label: "Home", to: "/" },
-  { label: "About", to: "/about" },
-  { label: "Contact", to: "/contact" },
-  { label: "Privacy", to: "/privacy" },
-  { label: "Help", to: "/help" },
+const navigationLinks = () => [
+  { label: t("প্রথম পাতা", "Home"), to: "/" },
+  { label: t("আমাদের সম্পর্কে", "About"), to: "/about" },
+  { label: t("যোগাযোগ", "Contact"), to: "/contact" },
+  { label: t("গোপনীয়তা", "Privacy"), to: "/privacy" },
+  { label: t("সাহায্য", "Help"), to: "/help" },
 ];
 
 const handleNavClick = () => {
@@ -25,14 +26,14 @@ export default function Footer() {
             <span className="text-xs text-gray-400">media</span>
           </p>
           <p className="text-sm leading-relaxed max-w-md">
-            Stories and practical guides, mostly in Bangla.
+            {t("গল্প ও কাজের লেখা, মূলত বাংলায়।", "Stories and practical guides, mostly in Bangla.")}
           </p>
         </div>
 
-        <nav aria-label="Footer">
+        <nav aria-label={t("নিচের মেনু", "Footer")}>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            {navigationLinks.map((link) => (
-              <li key={link.label}>
+            {navigationLinks().map((link) => (
+              <li key={link.to}>
                 <Link to={link.to} onClick={handleNavClick} className="hover:text-white transition">
                   {link.label}
                 </Link>

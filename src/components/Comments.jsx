@@ -8,6 +8,7 @@ import { messageOf } from "../utils/messages";
 import Avatar from "./Avatar";
 import ListEnd from "./ListEnd";
 import ReportButton from "./ReportButton";
+import { t } from "../utils/i18n";
 
 /** Keeps the text when sending fails. */
 function CommentForm({ label, initial = "", button, onSubmit, onCancel }) {
@@ -45,10 +46,10 @@ function CommentForm({ label, initial = "", button, onSubmit, onCancel }) {
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex gap-2 text-sm">
         <button disabled={busy || !text.trim()} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60">
-          {busy ? "পাঠানো হচ্ছে..." : button}
+          {busy ? t("পাঠানো হচ্ছে...", "Sending...") : button}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">বাতিল</button>
+          <button type="button" onClick={onCancel} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">{t("বাতিল", "Cancel")}</button>
         )}
       </div>
     </form>
@@ -60,14 +61,14 @@ function Comment({ comment, postId, onChange }) {
   const [mode, setMode] = useState(null); // null, "reply" or "edit"
   const mine = user && comment.author?._id === user._id;
 
-  if (comment.deleted) return <p className="text-sm text-gray-600 italic">মন্তব্যটি মুছে ফেলা হয়েছে</p>;
+  if (comment.deleted) return <p className="text-sm text-gray-600 italic">{t("মন্তব্যটি মুছে ফেলা হয়েছে", "This comment was deleted")}</p>;
 
   const done = async () => {
     setMode(null);
     await onChange();
   };
   const remove = async () => {
-    if (!confirm("মন্তব্যটি মুছে ফেলবেন?")) return;
+    if (!confirm(t("মন্তব্যটি মুছে ফেলবেন?", "Delete this comment?"))) return;
     try {
       await (mine ? commentsAPI.delete : adminAPI.deleteComment)(comment._id);
       await onChange();
@@ -84,25 +85,25 @@ function Comment({ comment, postId, onChange }) {
           {comment.author ? (
             <Link to={`/author/${comment.author._id}`} className="font-medium text-gray-900 hover:underline">{comment.author.name}</Link>
           ) : (
-            "অজানা"
+            t("অজানা", "Unknown")
           )}{" "}
           · {day(comment.createdAt)}
-          {comment.editedAt && " · সম্পাদিত"}
+          {comment.editedAt && t(" · সম্পাদিত", " · edited")}
         </p>
         {mode === "edit" ? (
-          <CommentForm label="মন্তব্য এডিট" initial={comment.text} button="সংরক্ষণ করুন" onCancel={() => setMode(null)}
+          <CommentForm label={t("মন্তব্য এডিট", "Edit comment")} initial={comment.text} button={t("সংরক্ষণ করুন", "Save")} onCancel={() => setMode(null)}
             onSubmit={async (text) => { await commentsAPI.update(comment._id, text); await done(); }} />
         ) : (
           <p className="text-gray-900 whitespace-pre-wrap break-words">{comment.text}</p>
         )}
         <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-          {user && <button type="button" onClick={() => setMode("reply")} className="hover:underline">উত্তর দিন</button>}
-          {mine && <button type="button" onClick={() => setMode("edit")} className="hover:underline">এডিট</button>}
-          {(mine || isModerator(user)) && <button type="button" onClick={remove} className="text-red-700 hover:underline">মুছুন</button>}
+          {user && <button type="button" onClick={() => setMode("reply")} className="hover:underline">{t("উত্তর দিন", "Reply")}</button>}
+          {mine && <button type="button" onClick={() => setMode("edit")} className="hover:underline">{t("এডিট", "Edit")}</button>}
+          {(mine || isModerator(user)) && <button type="button" onClick={remove} className="text-red-700 hover:underline">{t("মুছুন", "Delete")}</button>}
           {!mine && <ReportButton type="Comment" target={comment._id} />}
         </div>
         {mode === "reply" && (
-          <CommentForm label={`${comment.author?.name ?? ""} কে উত্তর`} button="উত্তর দিন" onCancel={() => setMode(null)}
+          <CommentForm label={t(`${comment.author?.name ?? ""} কে উত্তর`, `Reply to ${comment.author?.name ?? "this comment"}`)} button={t("উত্তর দিন", "Reply")} onCancel={() => setMode(null)}
             onSubmit={async (text) => { await commentsAPI.create(postId, text, comment._id); await done(); }} />
         )}
       </div>
@@ -121,13 +122,13 @@ export default function Comments({ postId }) {
   const { items, extra, reload } = list;
 
   return (
-    <section id="comments" aria-label="মন্তব্য" className="bg-white container-wrapper max-w-4xl border border-gray-200 p-6 rounded-lg shadow-sm space-y-6">
-      <h2 className="text-xl font-semibold text-gray-900">মন্তব্য{extra.count > 0 && ` (${number(extra.count)})`}</h2>
+    <section id="comments" aria-label={t("মন্তব্য", "Comments")} className="bg-white container-wrapper max-w-4xl border border-gray-200 p-6 rounded-lg shadow-sm space-y-6">
+      <h2 className="text-xl font-semibold text-gray-900">{t("মন্তব্য", "Comments")}{extra.count > 0 && ` (${number(extra.count)})`}</h2>
       {user ? (
-        <CommentForm label="আপনার মন্তব্য লিখুন" button="মন্তব্য করুন"
+        <CommentForm label={t("আপনার মন্তব্য লিখুন", "Write a comment")} button={t("মন্তব্য করুন", "Comment")}
           onSubmit={async (text) => { await commentsAPI.create(postId, text); await reload(); }} />
       ) : (
-        <p className="text-gray-600"><Link to="/login" className="text-blue-700 underline">লগইন করে</Link> মন্তব্য করুন।</p>
+        <p className="text-gray-600"><Link to="/login" className="text-blue-700 underline">{t("লগইন করে", "Sign in")}</Link> {t("মন্তব্য করুন।", "to comment.")}</p>
       )}
       <ul className="space-y-6">
         {items.map((comment) => (
@@ -143,7 +144,7 @@ export default function Comments({ postId }) {
           </li>
         ))}
       </ul>
-      <ListEnd list={list} empty="এখনো কোনো মন্তব্য নেই।" />
+      <ListEnd list={list} empty={t("এখনো কোনো মন্তব্য নেই।", "No comments yet.")} />
     </section>
   );
 }

@@ -12,6 +12,7 @@ import {
   usersAPI,
 } from "../services/api";
 import { messageOf } from "../utils/messages";
+import { t } from "../utils/i18n";
 
 // Not a secret. It only saves visitors who never signed in a refresh request.
 const SIGNED_IN = "signedIn";
@@ -70,20 +71,20 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(
     (name, email, password) =>
-      signIn(() => usersAPI.register({ name, email, password }), "Registration failed"),
+      signIn(() => usersAPI.register({ name, email, password }), t("রেজিস্টার হয়নি। আবার চেষ্টা করুন।", "Registration failed")),
     [signIn]
   );
 
   const login = useCallback(
-    (email, password) => signIn(() => usersAPI.login({ email, password }), "Login failed"),
+    (email, password) => signIn(() => usersAPI.login({ email, password }), t("লগইন হয়নি। আবার চেষ্টা করুন।", "Login failed")),
     [signIn]
   );
 
   /** After something else changed the account, such as a verified address. */
-  const reloadUser = useCallback(() => run(() => usersAPI.getProfile(), "Update failed"), [run]);
+  const reloadUser = useCallback(() => run(() => usersAPI.getProfile(), t("আপডেট হয়নি। আবার চেষ্টা করুন।", "Update failed")), [run]);
 
   const updateProfile = useCallback(
-    (updates) => run(() => usersAPI.updateProfile(updates), "Update failed"),
+    (updates) => run(() => usersAPI.updateProfile(updates), t("আপডেট হয়নি। আবার চেষ্টা করুন।", "Update failed")),
     [run]
   );
 
@@ -94,7 +95,7 @@ export function AuthProvider({ children }) {
       clear();
     } catch {
       // The cookie is still valid, so do not pretend the user is signed out
-      alert("লগ আউট হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।");
+      alert(t("লগ আউট হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।", "You were not signed out. Check your connection and try again."));
     }
   }, [clear]);
 

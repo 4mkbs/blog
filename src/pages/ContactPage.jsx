@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { GITHUB_URL } from "../utils/links";
 import { messagesAPI } from "../services/api";
+import { messageOf } from "../utils/messages";
+import { t, useTitle } from "../utils/i18n";
 
 const EMPTY = { name: "", email: "", subject: "", message: "" };
-const FIELDS = [
-  { name: "name", label: "Full name", type: "text", autoComplete: "name", maxLength: 100 },
-  { name: "email", label: "Email address", type: "email", autoComplete: "email", maxLength: 254 },
-  { name: "subject", label: "Subject", type: "text", maxLength: 200 },
+const fields = () => [
+  { name: "name", label: t("পূর্ণ নাম", "Full name"), type: "text", autoComplete: "name", maxLength: 100 },
+  { name: "email", label: t("ইমেইল ঠিকানা", "Email address"), type: "email", autoComplete: "email", maxLength: 254 },
+  { name: "subject", label: t("বিষয়", "Subject"), type: "text", maxLength: 200 },
 ];
 const inputClass =
   "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent";
@@ -16,9 +18,7 @@ export default function ContactPage() {
   const [status, setStatus] = useState("idle"); // idle, sending, sent
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    document.title = "Contact - mkbs.media";
-  }, []);
+  useTitle(t("যোগাযোগ", "Contact"));
 
   const change = ({ target }) => {
     setForm((prev) => ({ ...prev, [target.name]: target.value }));
@@ -35,7 +35,7 @@ export default function ContactPage() {
       setStatus("sent");
     } catch (err) {
       // The text stays in the form, so nothing has to be typed again
-      setError(err.response?.data?.message || "Your message was not sent. Please try again.");
+      setError(messageOf(err, t("বার্তা পাঠানো যায়নি। আবার চেষ্টা করুন।", "Your message was not sent. Please try again.")));
       setStatus("idle");
     }
   };
@@ -43,9 +43,9 @@ export default function ContactPage() {
   return (
     <main className="max-w-2xl mx-auto px-4 sm:px-6 py-12 space-y-8">
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold text-gray-900 leading-tight">Contact</h1>
+        <h1 className="text-3xl font-bold text-gray-900 leading-tight">{t("যোগাযোগ", "Contact")}</h1>
         <p className="text-gray-700 leading-relaxed">
-          Send feedback or a question. The reply goes to the email address you enter.
+          {t("মতামত বা প্রশ্ন পাঠান। আপনার দেওয়া ইমেইল ঠিকানায় উত্তর যাবে।", "Send feedback or a question. The reply goes to the email address you enter.")}
         </p>
       </header>
 
@@ -53,7 +53,7 @@ export default function ContactPage() {
         onSubmit={submit}
         className="space-y-5 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm"
       >
-        {FIELDS.map(({ name, label, ...input }) => (
+        {fields().map(({ name, label, ...input }) => (
           <div key={name}>
             <label htmlFor={name} className="block text-sm font-semibold text-gray-900 mb-2">
               {label}
@@ -71,7 +71,7 @@ export default function ContactPage() {
         ))}
         <div>
           <label htmlFor="message" className="block text-sm font-semibold text-gray-900 mb-2">
-            Message
+            {t("বার্তা", "Message")}
           </label>
           <textarea
             id="message"
@@ -90,10 +90,10 @@ export default function ContactPage() {
           disabled={status === "sending"}
           className="w-full rounded-lg bg-indigo-600 text-white font-semibold py-2 hover:bg-indigo-500 disabled:opacity-60 transition"
         >
-          {status === "sending" ? "Sending..." : "Send message"}
+          {status === "sending" ? t("পাঠানো হচ্ছে...", "Sending...") : t("বার্তা পাঠান", "Send message")}
         </button>
         <p role="status" className="text-sm text-green-700">
-          {status === "sent" && "Your message was sent. Thank you."}
+          {status === "sent" && t("আপনার বার্তা পাঠানো হয়েছে। ধন্যবাদ।", "Your message was sent. Thank you.")}
         </p>
         {error && (
           <p role="alert" className="text-sm text-red-700">
@@ -103,7 +103,7 @@ export default function ContactPage() {
       </form>
 
       <p className="text-sm text-gray-600">
-        Found a bug? You can also report it on{" "}
+        {t("কোনো সমস্যা পেয়েছেন? এখানেও জানাতে পারেন:", "Found a bug? You can also report it on")}{" "}
         <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="text-indigo-600 underline">
           GitHub
         </a>

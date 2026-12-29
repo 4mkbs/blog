@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "../utils/i18n";
 
 const system = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -33,7 +34,7 @@ export default function ThemeToggle() {
     setChoice(next);
   };
 
-  const label = dark ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন";
+  const label = dark ? t("লাইট মোড চালু করুন", "Switch to light mode") : t("ডার্ক মোড চালু করুন", "Switch to dark mode");
   return (
     <button type="button" onClick={toggle} aria-label={label} title={label} className="p-2 rounded text-gray-700 hover:bg-gray-100">
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

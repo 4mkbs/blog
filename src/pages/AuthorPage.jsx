@@ -5,8 +5,9 @@ import FollowButton from "../components/FollowButton";
 import PostList from "../components/PostList";
 import { usePosts } from "../hooks/usePosts";
 import { usersAPI } from "../services/api";
-import { day, number } from "../utils/labels";
+import { day, number, plural } from "../utils/labels";
 import NotFoundPage from "./NotFoundPage";
+import { t, useTitle } from "../utils/i18n";
 
 export default function AuthorPage() {
   const { id } = useParams();
@@ -26,11 +27,9 @@ export default function AuthorPage() {
   }, [load]);
 
   const author = state.id === id ? state.author : null;
-  useEffect(() => {
-    if (author) document.title = `${author.name} - mkbs.media`;
-  }, [author]);
+  useTitle(author?.name);
 
-  if (state.id !== id) return <p className="p-12 text-center text-gray-600">লোড হচ্ছে...</p>;
+  if (state.id !== id) return <p className="p-12 text-center text-gray-600">{t("লোড হচ্ছে...", "Loading...")}</p>;
   if (!author) return <NotFoundPage />;
   return (
     <main className="max-w-6xl mx-auto px-4 py-8 space-y-8">
@@ -40,12 +39,15 @@ export default function AuthorPage() {
           <h1 className="text-2xl font-semibold text-gray-900 break-words">{author.name}</h1>
           {author.bio && <p className="text-gray-700 whitespace-pre-wrap break-words">{author.bio}</p>}
           <p className="text-sm text-gray-600">
-            {number(author.posts)}টি লেখা · {number(author.followers)} জন অনুসরণকারী · যোগ দিয়েছেন {day(author.createdAt)}
+            {t(
+              `${number(author.posts)}টি লেখা · ${number(author.followers)} জন অনুসরণকারী · যোগ দিয়েছেন ${day(author.createdAt)}`,
+              `${plural(author.posts, "post")} · ${plural(author.followers, "follower")} · Joined ${day(author.createdAt)}`
+            )}
           </p>
         </div>
         <FollowButton type="author" target={author._id} onChange={load} />
       </header>
-      <PostList list={list} empty="এখনো কোনো লেখা প্রকাশ হয়নি।" />
+      <PostList list={list} empty={t("এখনো কোনো লেখা প্রকাশ হয়নি।", "Nothing has been published yet.")} />
     </main>
   );
 }

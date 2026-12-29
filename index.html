@@ -11,6 +11,7 @@
       if (theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) {
         document.documentElement.classList.add("dark");
       }
+      if (localStorage.getItem("language") === "en") document.documentElement.lang = "en";
     </script>
     <title>mkbs.media</title>
   </head>

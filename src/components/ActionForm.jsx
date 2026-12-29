@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { messageOf } from "../utils/messages";
+import { t } from "../utils/i18n";
 
 /** A small form: `onSubmit` gets the fields and returns the text to show when it worked. */
 export default function ActionForm({ fields, button, danger = false, onSubmit }) {
@@ -29,7 +30,7 @@ export default function ActionForm({ fields, button, danger = false, onSubmit })
       {state.error && <p role="alert" className="text-sm text-red-700 bg-red-50 p-3 rounded">{state.error}</p>}
       {state.done && <p role="status" className="text-sm text-green-700 bg-green-50 p-3 rounded">{state.done}</p>}
       <button disabled={state.busy} className={`px-4 py-2 rounded-lg text-white disabled:opacity-60 ${danger ? "bg-red-600 hover:bg-red-700" : "bg-blue-600 hover:bg-blue-700"}`}>
-        {state.busy ? "অপেক্ষা করুন..." : button}
+        {state.busy ? t("অপেক্ষা করুন...", "Please wait...") : button}
       </button>
     </form>
   );

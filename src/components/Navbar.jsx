@@ -2,29 +2,31 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { usePosts } from "../hooks/usePosts";
-import { isModerator } from "../utils/labels";
+import { categoryName, isModerator } from "../utils/labels";
+import LanguageToggle from "./LanguageToggle";
 import NotificationBell from "./NotificationBell";
 import ThemeToggle from "./ThemeToggle";
+import { t } from "../utils/i18n";
 
-const GUEST_LINKS = [
-  ["/login", "লগইন"],
-  ["/register", "রেজিস্টার"],
+const guestLinks = () => [
+  ["/login", t("লগইন", "Sign in")],
+  ["/register", t("রেজিস্টার", "Register")],
 ];
 
-const SITE_LINKS = [
-  ["/about", "আমাদের সম্পর্কে"],
-  ["/contact", "যোগাযোগ"],
-  ["/privacy", "গোপনীয়তা"],
-  ["/help", "সাহায্য"],
+const siteLinks = () => [
+  ["/about", t("আমাদের সম্পর্কে", "About us")],
+  ["/contact", t("যোগাযোগ", "Contact")],
+  ["/privacy", t("গোপনীয়তা", "Privacy")],
+  ["/help", t("সাহায্য", "Help")],
 ];
 
 const writerLinks = (user) => [
-  ["/write", "✍️ নতুন লেখা"],
-  ["/dashboard", "📝 আমার লেখা"],
-  ["/stats", "📊 পরিসংখ্যান"],
-  ["/bookmarks", "🔖 সংরক্ষিত"],
-  ["/profile", "👤 প্রোফাইল"],
-  ...(isModerator(user) ? [["/admin", "🛡️ পরিচালনা"]] : []),
+  ["/write", t("✍️ নতুন লেখা", "✍️ New post")],
+  ["/dashboard", t("📝 আমার লেখা", "📝 My posts")],
+  ["/stats", t("📊 পরিসংখ্যান", "📊 Statistics")],
+  ["/bookmarks", t("🔖 সংরক্ষিত", "🔖 Saved")],
+  ["/profile", t("👤 প্রোফাইল", "👤 Profile")],
+  ...(isModerator(user) ? [["/admin", t("🛡️ পরিচালনা", "🛡️ Administration")]] : []),
 ];
 
 const MenuLinks = ({ links, onClick }) =>
@@ -56,7 +58,7 @@ export default function Navbar() {
       if (post.title?.toLowerCase().includes(query)) {
         suggestions.add(post.title);
       }
-      if (post.category?.toLowerCase().includes(query)) {
+      if ([post.category, categoryName(post.category ?? "")].some((name) => name?.toLowerCase().includes(query))) {
         suggestions.add(post.category);
       }
       post.tags?.forEach((tag) => {
@@ -114,14 +116,14 @@ export default function Navbar() {
                 setShowSuggestions(e.target.value.trim().length > 0);
               }}
               onFocus={() => setShowSuggestions(searchQuery.trim().length > 0)}
-              placeholder="Search stories..."
+              placeholder={t("লেখা খুঁজুন...", "Search stories...")}
               className="flex-1 bg-gray-100 px-3 py-2 text-sm rounded outline-none focus:ring-2 focus:ring-indigo-400"
               autoFocus
             />
             <button
               type="submit"
               className="p-2 text-indigo-600 hover:text-indigo-700"
-              aria-label="Search"
+              aria-label={t("খুঁজুন", "Search")}
             >
               <svg
                 className="w-5 h-5"
@@ -177,7 +179,7 @@ export default function Navbar() {
             <button
               type="submit"
               className="p-1 text-gray-600"
-              aria-label="Search"
+              aria-label={t("খুঁজুন", "Search")}
             >
               <svg
                 className="w-5 h-5"
@@ -196,7 +198,7 @@ export default function Navbar() {
             </button>
 
             <label htmlFor="nav-search" className="sr-only">
-              Search
+              {t("খুঁজুন", "Search")}
             </label>
             <input
               id="nav-search"
@@ -208,8 +210,8 @@ export default function Navbar() {
                 setShowSuggestions(e.target.value.trim().length > 0);
               }}
               onFocus={() => setShowSuggestions(searchQuery.trim().length > 0)}
-              aria-label="Search"
-              placeholder="Search stories, topics..."
+              aria-label={t("খুঁজুন", "Search")}
+              placeholder={t("লেখা, বিষয় খুঁজুন...", "Search stories, topics...")}
               className="w-56 bg-transparent text-sm outline-none placeholder-gray-500"
             />
           </form>
@@ -236,12 +238,12 @@ export default function Navbar() {
         </div>
 
         {/* Right side: colours, notifications and menu */}
-        <div ref={menuRef} className="relative flex items-center gap-1 sm:gap-3">
+        <div ref={menuRef} className="relative flex items-center gap-0.5 sm:gap-2">
           {/* Mobile search icon (visible on small screens) */}
           <button
             type="button"
             className="sm:hidden p-2 rounded hover:bg-gray-100"
-            aria-label="Open search"
+            aria-label={t("সার্চ খুলুন", "Open search")}
             onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
           >
             <svg
@@ -259,6 +261,7 @@ export default function Navbar() {
             </svg>
           </button>
 
+          <LanguageToggle />
           <ThemeToggle />
           {user && <NotificationBell />}
 
@@ -270,7 +273,7 @@ export default function Navbar() {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
           >
-            <span className="sr-only">Toggle menu</span>
+            <span className="sr-only">{t("মেনু", "Toggle menu")}</span>
             <svg
               className="w-5 h-5 text-gray-700"
               fill="none"
@@ -291,7 +294,7 @@ export default function Navbar() {
           <div
             id="nav-menu"
             role="menu"
-            aria-label="Primary"
+            aria-label={t("প্রধান মেনু", "Primary")}
             className={`${
               menuOpen ? "block" : "hidden"
             } absolute right-0 top-full mt-2 w-48 bg-white border border-gray-200 rounded shadow-md z-50`}
@@ -301,7 +304,7 @@ export default function Navbar() {
                 <>
                   <MenuLinks links={writerLinks(user)} onClick={() => setMenuOpen(false)} />
                   <hr className="my-2 border-gray-200" />
-                  <MenuLinks links={SITE_LINKS} onClick={() => setMenuOpen(false)} />
+                  <MenuLinks links={siteLinks()} onClick={() => setMenuOpen(false)} />
                   <hr className="my-2 border-gray-200" />
                   <button
                     onClick={() => {
@@ -310,14 +313,14 @@ export default function Navbar() {
                     }}
                     className="px-3 py-2 rounded text-sm text-left hover:bg-red-50 text-red-600 font-medium"
                   >
-                    লগ আউট
+                    {t("লগ আউট", "Sign out")}
                   </button>
                 </>
               ) : (
                 <>
-                  <MenuLinks links={GUEST_LINKS} onClick={() => setMenuOpen(false)} />
+                  <MenuLinks links={guestLinks()} onClick={() => setMenuOpen(false)} />
                   <hr className="my-2 border-gray-200" />
-                  <MenuLinks links={SITE_LINKS} onClick={() => setMenuOpen(false)} />
+                  <MenuLinks links={siteLinks()} onClick={() => setMenuOpen(false)} />
                 </>
               )}
             </nav>

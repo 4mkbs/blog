@@ -15,6 +15,8 @@ This client includes:
 - Author pages, follows, a personal feed and notifications
 - Statistics for authors, and an admin panel for moderation, categories and members
 - Category/tag/search filtering, RSS and dark colours
+- Bangla and English interface: `t("বাংলা", "English")` in `src/utils/i18n.js`
+- Cards of different sizes that fill the page without gaps (`src/utils/mosaic.js`)
 - Contact form, with an inbox for admins
 - Mobile and desktop interactive search suggestions
 - Smooth route scroll reset and floating scroll-to-top button

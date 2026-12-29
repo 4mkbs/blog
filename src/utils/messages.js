@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 // The API answers in English. These are the messages people can run into.
 const BANGLA = {
   "Invalid email or password": "ইমেইল বা পাসওয়ার্ড ঠিক নয়।",
@@ -29,8 +30,8 @@ const BANGLA = {
 };
 
 /** What to show when a request fails. */
-export const messageOf = (err, fallback = "কাজটি হয়নি। একটু পরে আবার চেষ্টা করুন।") => {
+export const messageOf = (err, fallback = t("কাজটি হয়নি। একটু পরে আবার চেষ্টা করুন।", "That did not work. Please try again later.")) => {
   const message = err.response?.data?.message;
-  if (err.response?.status === 429) return "অনেকবার চেষ্টা হয়েছে। একটু পরে আবার করুন।";
-  return BANGLA[message] ?? message ?? fallback;
+  if (err.response?.status === 429) return t("অনেকবার চেষ্টা হয়েছে। একটু পরে আবার করুন।", "Too many attempts. Please try again later.");
+  return t(BANGLA[message], message) ?? message ?? fallback;
 };

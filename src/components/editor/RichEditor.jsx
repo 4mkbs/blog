@@ -4,25 +4,26 @@ import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import { Placeholder } from "@tiptap/extensions";
 import { uploadPicture } from "../../utils/upload";
+import { t } from "../../utils/i18n";
 
 const isPicture = (file) => file.type.startsWith("image/");
 
 const extensions = [
   StarterKit.configure({ link: { openOnClick: false, defaultProtocol: "https" } }),
   Image,
-  Placeholder.configure({ placeholder: "এখানে লিখুন..." }),
+  Placeholder.configure({ placeholder: () => t("এখানে লিখুন...", "Write here...") }),
 ];
 
 // [name for isActive, its options, label, what is shown, command]
-const BUTTONS = [
-  ["heading", { level: 2 }, "বড় শিরোনাম", "H2", (c) => c.toggleHeading({ level: 2 })],
-  ["heading", { level: 3 }, "ছোট শিরোনাম", "H3", (c) => c.toggleHeading({ level: 3 })],
-  ["bold", {}, "বোল্ড", <b key="b">B</b>, (c) => c.toggleBold()],
-  ["italic", {}, "ইটালিক", <i key="i">I</i>, (c) => c.toggleItalic()],
-  ["bulletList", {}, "বুলেট তালিকা", "•", (c) => c.toggleBulletList()],
-  ["orderedList", {}, "নম্বর তালিকা", "1.", (c) => c.toggleOrderedList()],
-  ["blockquote", {}, "উদ্ধৃতি", "❝", (c) => c.toggleBlockquote()],
-  ["codeBlock", {}, "কোড", "</>", (c) => c.toggleCodeBlock()],
+const buttons = () => [
+  ["heading", { level: 2 }, t("বড় শিরোনাম", "Large heading"), "H2", (c) => c.toggleHeading({ level: 2 })],
+  ["heading", { level: 3 }, t("ছোট শিরোনাম", "Small heading"), "H3", (c) => c.toggleHeading({ level: 3 })],
+  ["bold", {}, t("বোল্ড", "Bold"), <b key="b">B</b>, (c) => c.toggleBold()],
+  ["italic", {}, t("ইটালিক", "Italic"), <i key="i">I</i>, (c) => c.toggleItalic()],
+  ["bulletList", {}, t("বুলেট তালিকা", "Bullet list"), "•", (c) => c.toggleBulletList()],
+  ["orderedList", {}, t("নম্বর তালিকা", "Numbered list"), "1.", (c) => c.toggleOrderedList()],
+  ["blockquote", {}, t("উদ্ধৃতি", "Quote"), "❝", (c) => c.toggleBlockquote()],
+  ["codeBlock", {}, t("কোড", "Code"), "</>", (c) => c.toggleCodeBlock()],
 ];
 
 const buttonClass = (active) =>
@@ -65,12 +66,12 @@ export default function RichEditor({ initial, onChange }) {
     extensions,
     content: initial,
     editorProps: {
-      attributes: {
+      attributes: () => ({
         class: "prose max-w-none min-h-72 p-4 break-words focus:outline-none",
-        "aria-label": "মূল লেখা",
+        "aria-label": t("মূল লেখা", "Post text"),
         role: "textbox",
         "aria-multiline": "true",
-      },
+      }),
       handlePaste: (view, event) =>
         // Copies from Word contain both text and a picture of the text
         !event.clipboardData?.types.includes("text/html") &&
@@ -89,7 +90,7 @@ export default function RichEditor({ initial, onChange }) {
   const state = useEditorState({
     editor,
     selector: ({ editor: current }) => ({
-      active: BUTTONS.map(([name, options]) => current.isActive(name, options)),
+      active: buttons().map(([name, options]) => current.isActive(name, options)),
       link: current.isActive("link"),
       canUndo: current.can().undo(),
       canRedo: current.can().redo(),
@@ -97,7 +98,7 @@ export default function RichEditor({ initial, onChange }) {
   });
 
   const setLink = () => {
-    const url = prompt("লিংক (খালি রাখলে লিংক সরে যাবে)", editor.getAttributes("link").href ?? "https://");
+    const url = prompt(t("লিংক (খালি রাখলে লিংক সরে যাবে)", "Link (leave empty to remove it)"), editor.getAttributes("link").href ?? "https://");
     if (url === null) return;
     const chain = editor.chain().focus().extendMarkRange("link");
     if (!url.trim() || url.trim() === "https://") chain.unsetLink().run();
@@ -110,10 +111,12 @@ export default function RichEditor({ initial, onChange }) {
     <div className="border border-gray-300 rounded-lg focus-within:ring-2 focus-within:ring-blue-300">
       <div
         role="toolbar"
-        aria-label="লেখার টুল"
+        aria-label={t("লেখার টুল", "Text tools")}
+        // The cursor stays in the text, so typing can go on right after a click
+        onMouseDown={(e) => e.preventDefault()}
         className="sticky top-16 z-10 flex flex-wrap gap-1 p-2 bg-white border-b border-gray-200 rounded-t-lg"
       >
-        {BUTTONS.map(([, , label, shown, command], i) => (
+        {buttons().map(([, , label, shown, command], i) => (
           <button
             key={label}
             type="button"
@@ -127,10 +130,10 @@ export default function RichEditor({ initial, onChange }) {
           </button>
         ))}
         <button type="button" aria-pressed={state.link} className={buttonClass(state.link)} onClick={setLink}>
-          লিংক
+          {t("লিংক", "Link")}
         </button>
         <button type="button" className={buttonClass(false)} disabled={uploading} onClick={() => fileInput.current.click()}>
-          {uploading ? "আপলোড হচ্ছে..." : "ছবি"}
+          {uploading ? t("আপলোড হচ্ছে...", "Uploading...") : t("ছবি", "Picture")}
         </button>
         <input
           ref={fileInput}
@@ -138,16 +141,16 @@ export default function RichEditor({ initial, onChange }) {
           multiple
           accept="image/jpeg,image/png,image/webp"
           className="hidden"
-          aria-label="লেখায় ছবি যোগ"
+          aria-label={t("লেখায় ছবি যোগ", "Add pictures to the text")}
           onChange={(e) => {
             takeFiles(editor.view, e.target.files);
             e.target.value = "";
           }}
         />
-        <button type="button" aria-label="আগের অবস্থা" title="আগের অবস্থা" className={buttonClass(false)} disabled={!state.canUndo} onClick={() => editor.chain().focus().undo().run()}>
+        <button type="button" aria-label={t("আগের অবস্থা", "Undo")} title={t("আগের অবস্থা", "Undo")} className={buttonClass(false)} disabled={!state.canUndo} onClick={() => editor.chain().focus().undo().run()}>
           ↶
         </button>
-        <button type="button" aria-label="আবার করুন" title="আবার করুন" className={buttonClass(false)} disabled={!state.canRedo} onClick={() => editor.chain().focus().redo().run()}>
+        <button type="button" aria-label={t("আবার করুন", "Redo")} title={t("আবার করুন", "Redo")} className={buttonClass(false)} disabled={!state.canRedo} onClick={() => editor.chain().focus().redo().run()}>
           ↷
         </button>
       </div>

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { t, useTitle } from "../utils/i18n";
 
 export default function RegisterPage() {
+  useTitle(t("রেজিস্টার", "Register"));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,14 +18,14 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
     if (!name || !email || !password)
-      return setError("Please fill all fields.");
-    if (password !== confirm) return setError("Passwords do not match.");
+      return setError(t("সব ঘর পূরণ করুন।", "Please fill all fields."));
+    if (password !== confirm) return setError(t("দুটি পাসওয়ার্ড এক নয়।", "Passwords do not match."));
     try {
       setLoading(true);
       await register(name, email, password);
       navigate("/");
     } catch (err) {
-      setError(err.message || "Registration failed");
+      setError(err.message || t("রেজিস্টার হয়নি। আবার চেষ্টা করুন।", "Registration failed"));
     } finally {
       setLoading(false);
     }
@@ -32,9 +34,9 @@ export default function RegisterPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-md p-8">
-        <h1 className="text-2xl font-semibold text-gray-900 mb-1">রেজিস্টার</h1>
+        <h1 className="text-2xl font-semibold text-gray-900 mb-1">{t("রেজিস্টার", "Register")}</h1>
         <p className="text-sm text-gray-500 mb-6">
-          একটি নতুন অ্যাকাউন্ট তৈরি করুন
+          {t("একটি নতুন অ্যাকাউন্ট তৈরি করুন", "Create a new account")}
         </p>
 
         {error && (
@@ -45,19 +47,19 @@ export default function RegisterPage() {
 
         <form onSubmit={submit} className="space-y-4">
           <label className="block">
-            <span className="text-sm text-gray-600">পূর্ণ নাম</span>
+            <span className="text-sm text-gray-600">{t("পূর্ণ নাম", "Full name")}</span>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="mt-1 block w-full rounded-md border-gray-200 bg-gray-50 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300"
-              placeholder="আপনার নাম"
+              placeholder={t("আপনার নাম", "Your name")}
               required
             />
           </label>
 
           <label className="block">
-            <span className="text-sm text-gray-600">ইমেইল</span>
+            <span className="text-sm text-gray-600">{t("ইমেইল", "Email")}</span>
             <input
               type="email"
               value={email}
@@ -69,27 +71,27 @@ export default function RegisterPage() {
           </label>
 
           <label className="block">
-            <span className="text-sm text-gray-600">পাসওয়ার্ড</span>
+            <span className="text-sm text-gray-600">{t("পাসওয়ার্ড", "Password")}</span>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="mt-1 block w-full rounded-md border-gray-200 bg-gray-50 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300"
-              placeholder="আপনার পাসওয়ার্ড"
+              placeholder={t("আপনার পাসওয়ার্ড", "Your password")}
               required
             />
           </label>
 
           <label className="block">
             <span className="text-sm text-gray-600">
-              পাসওয়ার্ড নিশ্চিত করুন
+              {t("পাসওয়ার্ড নিশ্চিত করুন", "Confirm password")}
             </span>
             <input
               type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               className="mt-1 block w-full rounded-md border-gray-200 bg-gray-50 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300"
-              placeholder="পুনরায় পাসওয়ার্ড"
+              placeholder={t("পুনরায় পাসওয়ার্ড", "Password again")}
               required
             />
           </label>
@@ -99,14 +101,14 @@ export default function RegisterPage() {
             className="w-full py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-60"
             disabled={loading}
           >
-            {loading ? "Processing..." : "রেজিস্টার"}
+            {loading ? t("অপেক্ষা করুন...", "Processing...") : t("রেজিস্টার", "Register")}
           </button>
         </form>
 
         <div className="mt-4 text-sm text-gray-600">
-          আগে থেকেই অ্যাকাউন্ট আছে?{" "}
+          {t("আগে থেকেই অ্যাকাউন্ট আছে?", "Already have an account?")}{" "}
           <Link to="/login" className="text-blue-600 hover:underline">
-            লগইন করুন
+            {t("লগইন করুন", "Sign in")}
           </Link>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { t } from "../utils/i18n";
 
 export default function ScrollToTop() {
   const { pathname } = useLocation();
@@ -33,8 +34,8 @@ export default function ScrollToTop() {
     <button
       onClick={scrollToTop}
       className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-brand-600 text-white shadow-lg hover:bg-brand-700 transition-all duration-200 flex items-center justify-center hover:scale-110"
-      aria-label="Scroll to top"
-      title="Scroll to top"
+      aria-label={t("ওপরে যান", "Scroll to top")}
+      title={t("ওপরে যান", "Scroll to top")}
     >
       <svg
         className="w-6 h-6"

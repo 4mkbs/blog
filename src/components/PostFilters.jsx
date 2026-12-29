@@ -1,6 +1,8 @@
 import { useSearchParams } from "react-router-dom";
 import FollowButton from "./FollowButton";
 import { useCategories } from "../hooks/usePosts";
+import { categoryName, number } from "../utils/labels";
+import { t } from "../utils/i18n";
 
 const chipClass = (active) =>
   `px-3 py-1 rounded-full text-sm border whitespace-nowrap transition ${
@@ -26,14 +28,14 @@ export default function PostFilters() {
   if (!categories.length && !category && !tag) return null;
 
   return (
-    <div className="mb-6 px-2 flex flex-wrap gap-2" role="group" aria-label="Filter posts">
+    <div className="mb-6 px-2 flex flex-wrap gap-2" role="group" aria-label={t("লেখা বাছাই", "Filter posts")}>
       <button
         type="button"
         className={chipClass(!category)}
         aria-pressed={!category}
         onClick={() => setFilter("category", "")}
       >
-        সব
+        {t("সব", "All")}
       </button>
       {categories.map(({ name, count }) => (
         <button
@@ -43,14 +45,14 @@ export default function PostFilters() {
           aria-pressed={name === category}
           onClick={() => setFilter("category", name === category ? "" : name)}
         >
-          {name} ({count})
+          {categoryName(name)} ({number(count)})
         </button>
       ))}
       {tag && (
         <button
           type="button"
           className={chipClass(true)}
-          aria-label={`Remove tag filter ${tag}`}
+          aria-label={t(`${tag} ট্যাগ বাদ দিন`, `Remove tag filter ${tag}`)}
           onClick={() => setFilter("tag", "")}
         >
           #{tag} ✕

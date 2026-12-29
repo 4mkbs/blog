@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { reactionsAPI } from "../services/api";
 import { number } from "../utils/labels";
 import { messageOf } from "../utils/messages";
+import { t } from "../utils/i18n";
 
 const buttonClass = (active) =>
   `px-4 py-2 rounded-lg border text-sm disabled:opacity-60 ${
@@ -41,10 +42,10 @@ export default function Reactions({ postId }) {
   return (
     <div className="flex flex-wrap gap-2">
       <button type="button" aria-pressed={state.liked} disabled={busy} onClick={() => toggle("like", state.liked)} className={buttonClass(state.liked)}>
-        {state.liked ? "♥" : "♡"} পছন্দ {state.likes > 0 && number(state.likes)}
+        {state.liked ? "♥" : "♡"} {t("পছন্দ", "Like")} {state.likes > 0 && number(state.likes)}
       </button>
       <button type="button" aria-pressed={state.bookmarked} disabled={busy} onClick={() => toggle("bookmark", state.bookmarked)} className={buttonClass(state.bookmarked)}>
-        {state.bookmarked ? "সংরক্ষিত" : "সংরক্ষণ করুন"}
+        {state.bookmarked ? t("সংরক্ষিত", "Saved") : t("সংরক্ষণ করুন", "Save")}
       </button>
     </div>
   );

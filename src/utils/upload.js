@@ -1,4 +1,6 @@
 import { mediaAPI } from "../services/api";
+import { messageOf } from "./messages";
+import { t } from "./i18n";
 
 const MAX_SIDE = 1600;
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -26,13 +28,13 @@ export const uploadPicture = async (file) => {
   try {
     blob = await shrink(file);
   } catch {
-    throw new Error("এই ফাইলটি ছবি হিসেবে খোলা যায়নি। JPG, PNG বা WebP দিন।");
+    throw new Error(t("এই ফাইলটি ছবি হিসেবে খোলা যায়নি। JPG, PNG বা WebP দিন।", "This file could not be opened as a picture. Use JPG, PNG or WebP."));
   }
-  if (!blob || blob.size > MAX_BYTES) throw new Error("ছবিটি অনেক বড়। ছোট একটি ছবি দিন।");
+  if (!blob || blob.size > MAX_BYTES) throw new Error(t("ছবিটি অনেক বড়। ছোট একটি ছবি দিন।", "The picture is too large. Choose a smaller one."));
   try {
     return (await mediaAPI.upload(blob)).data.url;
   } catch (err) {
-    throw new Error(err.response?.data?.message || "ছবি আপলোড হয়নি। আবার চেষ্টা করুন।", {
+    throw new Error(messageOf(err, t("ছবি আপলোড হয়নি। আবার চেষ্টা করুন।", "The picture was not uploaded. Please try again.")), {
       cause: err,
     });
   }
